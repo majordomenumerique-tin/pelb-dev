@@ -34,7 +34,7 @@
 @media (max-width:620px){.card{grid-template-columns:1fr}.card .vis{max-width:260px}.next{grid-template-columns:80px 1fr}}
 .badge.avenir{background:#e3f6ea;color:#11592c}</style>
 <meta name="robots" content="noindex,nofollow">
-<meta name="version" content="2026-11-30 00:11">
+<meta name="version" content="2026-11-30 00:34">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icone.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -49,9 +49,9 @@
   <section class="annee" id="annee" hidden></section>
   <p class="help">Cette page présente les infos que l’association partage avec les familles. « Partager » envoie l’info à vos proches ; « Ajouter à mon agenda » l’inscrit dans votre calendrier ; « Bon de commande » ouvre la page de commande en ligne.</p>
 </main>
-<script src="../conf.js?v=1795993893"></script>
+<script src="../conf.js?v=1795995280"></script>
 <script>window.ACCES={titre:"PELB – Infos aux familles",sous:"Parents d’élèves de l’école Louise de Bettignies · Parmain",logo:"../logo.png",lire:["P:"],sync:[],barre:".top-in",lienInfos:location.origin+location.pathname,voirApp:"../",avant:function(d){window.INFOS=d}};</script>
-<script src="../acces.js?v=1795993893"></script>
+<script src="../acces.js?v=1795995280"></script>
 <script type="text/plain" data-app>
 (function () {
   "use strict";
@@ -105,7 +105,8 @@
     if (filtre !== "avenir") V = V.slice().reverse();
     V.forEach(function (e) { var mm = Dt(e.d).toLocaleDateString("fr-FR", { month: "long", year: "numeric" }); if (mm !== m) { h += '<h2 class="month">' + esc(mm) + "</h2>"; m = mm; } h += carte(e); });
     $("list").innerHTML = h || '<p class="empty">' + (EV.length ? (filtre === "recent" ? "Pas d’info ces deux derniers mois : voir « Toutes »." : filtre === "avenir" ? "Aucun événement annoncé pour le moment." : "Aucune info dans cette rubrique pour le moment.") : "Aucune info publiée pour le moment. Revenez bientôt !") + "</p>";
-    var FU = EV.filter(futur), n = FU.length ? FU[0] : EV[EV.length - 1];
+    /* Bandeau : l'info récente (60 derniers jours) d'abord, sinon le prochain événement à venir. */
+    var RE = EV.filter(function (e) { return garde(e, "recent"); }), FU = EV.filter(futur), n = RE.length ? RE[RE.length - 1] : FU.length ? FU[0] : EV[EV.length - 1];
     $("next").innerHTML = n ? '<div class="next"><div class="vis">' + (n.svg || "") + '</div><div><div class="lab">' + (futur(n) ? "Prochain événement · " : "Dernière info · ") + esc(fdate(n.d)) + "</div><h2>" + esc(n.title) + '</h2><div class="acts">' + (n.cmd ? '<a class="btn" href="' + esc(n.cmd) + '" target="_blank" rel="noopener">🧾 Bon de commande</a>' : "") + '<a class="btn" href="#t-' + esc(n.id) + '">Voir l’info</a></div></div></div>' : "";
     var J = (M.jalons || []).filter(function (j) { return j && j.t; });
     if (M.frise) {
