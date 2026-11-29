@@ -256,6 +256,12 @@
     b.innerHTML = '👤 <span class="unom">' + esc(ME.prenom || ME.id) + "</span> <small>" + esc(ROLES[ME.role] || "") + '<span id="ustat"></span></small>'; b.onclick = menu;
     var av = A.avantDe ? document.querySelector(A.avantDe) : null;
     if (av && av.parentNode) { b.style.marginLeft = "0"; av.parentNode.insertBefore(b, av); } else (n || document.body).appendChild(b);
+    /* Équipe sur la page des familles : bouton visible pour revenir à l'outil */
+    if (A.voirApp && ME.role !== "information") {
+      var r = document.createElement("a"); r.id = "uret"; r.href = A.voirApp; r.textContent = "← Outil PELB";
+      r.style.cssText = "margin-left:auto;background:#fff;color:#1a2f6e;border-radius:999px;padding:7px 14px;font:800 14px Nunito,system-ui,sans-serif;text-decoration:none;white-space:nowrap";
+      b.parentNode.insertBefore(r, b); b.style.marginLeft = "8px";
+    }
   }
   function ov(h) { fermer(); var o = document.createElement("div"); o.className = "aov"; o.id = "aov"; o.innerHTML = '<div class="apan" role="dialog" aria-modal="true">' + h + "</div>"; o.addEventListener("click", function (e) { if (e.target === o) fermer(); }); document.body.appendChild(o); document.addEventListener("keydown", escF); }
   function escF(e) { if (e.key === "Escape") fermer(); }
