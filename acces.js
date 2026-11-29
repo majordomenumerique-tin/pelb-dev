@@ -250,6 +250,8 @@
   function etat(t) { var u = $("ustat"); if (u) u.textContent = t ? " · " + t : ""; }
 
   /* ---------- Bouton du compte et menu ---------- */
+  /* Responsables et organisateurs : accès direct à la page des familles */
+  function equipeInfos() { return ME && (ME.role === "responsable" || ME.role === "organisateur"); }
   function barreUtilisateur() {
     if ($("ubtn")) return; var n = A.barre ? document.querySelector(A.barre) : null;
     var b = document.createElement("button"); b.id = "ubtn"; b.className = "ubtn" + (n ? "" : " flot"); b.type = "button";
@@ -257,10 +259,15 @@
     var av = A.avantDe ? document.querySelector(A.avantDe) : null;
     if (av && av.parentNode) { b.style.marginLeft = "0"; av.parentNode.insertBefore(b, av); } else (n || document.body).appendChild(b);
     /* Équipe sur la page des familles : bouton visible pour revenir à l'outil */
-    if (A.voirApp && ME.role !== "information") {
-      var r = document.createElement("a"); r.id = "uret"; r.href = A.voirApp; r.textContent = "← Outil PELB";
-      r.style.cssText = "margin-left:auto;background:#fff;color:#1a2f6e;border-radius:999px;padding:7px 14px;font:800 14px Nunito,system-ui,sans-serif;text-decoration:none;white-space:nowrap";
-      b.parentNode.insertBefore(r, b); b.style.marginLeft = "8px";
+    var lien = A.voirApp && ME.role !== "information" ? [A.voirApp, "← Outil PELB"] : A.voirInfos && equipeInfos() ? [A.voirInfos, "👪 Page des familles"] : null;
+    if (lien) {
+      var r = document.createElement("a"); r.id = "uret"; r.href = lien[0]; r.textContent = lien[1];
+      if (lien[0] === A.voirApp) {
+        r.style.cssText = "margin-left:auto;background:#fff;color:#1a2f6e;border-radius:999px;padding:7px 14px;font:800 14px Nunito,system-ui,sans-serif;text-decoration:none;white-space:nowrap";
+        b.parentNode.insertBefore(r, b); b.style.marginLeft = "8px";
+      } else { /* dans l'outil : même style que le bouton du compte, juste avant lui */
+        r.className = "ubtn"; r.style.textDecoration = "none"; r.style.marginLeft = b.style.marginLeft === "0" ? "0" : ""; b.parentNode.insertBefore(r, b);
+      }
     }
   }
   function ov(h) { fermer(); var o = document.createElement("div"); o.className = "aov"; o.id = "aov"; o.innerHTML = '<div class="apan" role="dialog" aria-modal="true">' + h + "</div>"; o.addEventListener("click", function (e) { if (e.target === o) fermer(); }); document.body.appendChild(o); document.addEventListener("keydown", escF); }
@@ -272,7 +279,7 @@
   function menu() {
     var R = ME.role === "responsable";
     ov(tete("👤 " + esc(ME.nom)) + '<p class="aaide">Rôle : <b>' + esc(ROLES[ME.role]) + "</b>. " + (ME.role === "information" ? "Vous suivez les infos de l’association." : "Les modifications sont enregistrées pour toute l’équipe.") + "</p>" +
-      (ME.role !== "information" && A.voirInfos ? '<a class="abtn" href="' + esc(A.voirInfos) + '">👪 Voir la page des familles</a>' : "") +
+      (equipeInfos() && A.voirInfos ? '<a class="abtn" href="' + esc(A.voirInfos) + '">👪 Voir la page des familles</a>' : "") +
       (ME.role !== "information" && A.voirApp ? '<a class="abtn" href="' + esc(A.voirApp) + '">← Revenir à l’outil PELB</a>' : "") +
       (R ? '<button class="abtn pri" data-a="comptes">👥 Comptes et rôles</button><button class="abtn" data-a="journal">🕘 Journal des modifications</button>' : "") +
       '<button class="abtn" data-a="code">🔑 Changer mon code</button><button class="abtn" data-a="sortir">⎋ Se déconnecter</button>' + version()); lier();

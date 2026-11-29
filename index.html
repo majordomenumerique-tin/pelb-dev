@@ -87,7 +87,7 @@ textarea:focus,button:focus-visible,a:focus-visible,input:focus-visible{outline:
 .lnk{background:none;border:0;color:#b4232f;font:700 14px Nunito,sans-serif;text-decoration:underline;cursor:pointer;padding:0}
 .card{align-items:start}
 .vcol{display:flex;flex-direction:column;gap:8px}
-.pubev{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:6px;padding:5px 6px;border:1px solid #d8deee;border-radius:8px;font-size:12px;font-weight:700;color:#56617d;cursor:pointer;background:#fff}.pubev.on{background:#e3f6ea;border-color:#9fd8b4;color:#11592c}.pubev input{margin:0;accent-color:#1fa855}.vbtns{display:grid;grid-template-columns:1fr 1fr;gap:6px}.vbtns .wide{grid-column:1/-1}.vbtns .sbtn svg{width:15px;height:15px}.pubtog{display:inline-flex;align-items:center;gap:5px;font-weight:700;cursor:pointer}
+.pubat{margin-top:12px;padding-top:10px;border-top:1px dashed #d8deee}.pubat label{display:block;font-weight:800;margin-bottom:4px}.pubat .btn{margin:6px 0 0}.pubev{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:6px;padding:5px 6px;border:1px solid #d8deee;border-radius:8px;font-size:12px;font-weight:700;color:#56617d;cursor:pointer;background:#fff}.pubev.on{background:#e3f6ea;border-color:#9fd8b4;color:#11592c}.pubev input{margin:0;accent-color:#1fa855}.vbtns{display:grid;grid-template-columns:1fr 1fr;gap:6px}.vbtns .wide{grid-column:1/-1}.vbtns .sbtn svg{width:15px;height:15px}.pubtog{display:inline-flex;align-items:center;gap:5px;font-weight:700;cursor:pointer}
 .cbody{display:flex;flex-direction:column;gap:10px;min-width:0}
 .chead{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}.chead h3{margin:6px 0 0}
 .ibtn{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--mut);display:grid;place-items:center;cursor:pointer}.ibtn:hover{color:var(--blue);border-color:var(--blue)}
@@ -203,7 +203,7 @@ html{scroll-padding-top:72px}
 @media(max-width:760px){.bgrid{grid-template-columns:1fr}}
 input.auto{background:#eef6ee!important;color:#1d5b2a;font-weight:700}
 </style><meta name="robots" content="noindex,nofollow">
-<meta name="version" content="2026-11-29 23:42">
+<meta name="version" content="2026-11-29 23:59">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#1a2f6e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -257,9 +257,9 @@ input.auto{background:#eef6ee!important;color:#1d5b2a;font-weight:700}
 </div>
 <div id="orgview" hidden></div>
 <div class="toast" id="toast" role="status"></div>
-<script src="conf.js?v=1795992146"></script>
+<script src="conf.js?v=1795993185"></script>
 <script>window.ACCES={titre:"PELB",sous:"Parents d’élèves de l’école Louise de Bettignies · Parmain",logo:(document.querySelector(".brand img")||{}).src||"",lire:["L:","C:","V:","O:","P:"],infos:"infos/",voirInfos:"infos/",sync:["pelb-msg-v1","pelb-jalons-v1"],barre:".navin",avant:function(d){var C={},V={};Object.keys(d).forEach(function(k){var m=/^O:([A-Z]{2,6})\/(.+)$/.exec(k);if(m)(C[m[1]]=C[m[1]]||[]).push(d[k]);m=/^V:([A-Z]{2,6})\//.exec(k);if(m)V[m[1]]=1});window.PELB_CMD=C;window.PELB_VCODES=V;var P={};Object.keys(d).forEach(function(k){if(k.indexOf("P:")===0)P[k]=JSON.stringify(d[k])});window.PELB_PUB=P},avantDe:".navin a.chip[href$=frise]"};</script>
-<script src="acces.js?v=1795992146"></script>
+<script src="acces.js?v=1795993185"></script>
 <script type="text/plain" data-app>
 const SITE=location.href.replace(/[#?].*$/,"").replace(/[^\/]*$/,"");
 /* === Bons de commande en ligne et fichiers de suivi (kit « Bon de commande ») ===
@@ -1094,7 +1094,11 @@ ${bdcRow(e)}${refRow(e)}<div class="asec">
 <div class="sched${os?' open':''}"><label for="w-${e.id}">Jour et heure du rappel</label>
 <input type="datetime-local" id="w-${e.id}" value="${esc(p||e.d+'T19:00')}">
 <div class="acts"><a class="btn pri" data-act="gcal" href="#" target="_blank" rel="noopener">Google Agenda</a>${dl?'<button class="btn" data-act="ics">Fichier agenda (iPhone)</button>':''}<button class="btn" data-act="close-sched">Fermer</button></div>
-<p>À l'heure choisie, l'agenda affiche un rappel avec le lien WhatsApp du message.</p></div>
+<p>À l'heure choisie, l'agenda affiche un rappel avec le lien WhatsApp du message.</p>
+<div class="pubat"><label for="v-${e.id}">👪 Visible par les familles à partir du</label>
+<input type="datetime-local" id="v-${e.id}" data-pubat="${esc(e.id)}" value="${esc((S.pubAt||{})[e.id]||'')}"${document.body.classList.contains('ro')?' disabled':''}>
+${(S.pubAt||{})[e.id]?'<button class="btn" data-act="pubat-clear">Dès maintenant</button>':''}
+<p>${famVis(e)?((S.pubAt||{})[e.id]?'Les familles verront cet événement à partir de cette date et heure.':'Vide : les familles le voient dès maintenant (« À venir » avant sa date).'):'La case « 👪 Visible par les familles » sous le visuel est décochée : cet événement n’est pas montré aux familles.'}${/\[à compléter/i.test(txt(e))?' Il reste un « [à compléter] » : il ne sera visible qu’une fois le texte complété.':''}</p></div></div>
 </div></article>`;}
 
 function visible(e){const past=D(e.d)<today;
@@ -1124,12 +1128,14 @@ const pubCat=k=>{const m=S.pub||{};return k in m?!!m[k]:(k in PUB_DEF?PUB_DEF[k]
 /* Publié pour les familles : message aux parents, catégorie visible, date d'envoi arrivée (ou marqué envoyé), texte sans « [à compléter] ». */
 /* Choix par événement (case sous le visuel) ; à défaut : messages aux parents d'une catégorie visible. */
 const famVis=e=>{const m=S.pubE||{};return e.id in m?!!m[e.id]:(e.to!=='T'&&pubCat(e.cat));};
-const pubEv=e=>famVis(e)&&(S.sent[e.id]||D(e.d)<=today)&&!/\[à compléter/i.test(txt(e));
+/* Publié pour les familles : case cochée et texte complet ; s'affiche « À venir » avant sa date. Jour/heure de visibilité réglable dans « Programmer ». */
+const pubEv=e=>famVis(e)&&!/\[à compléter/i.test(txt(e));
+document.addEventListener('change',ev=>{const c=ev.target.closest&&ev.target.closest('[data-pubat]');if(!c)return;const m=Object.assign({},S.pubAt||{});if(c.value)m[c.dataset.pubat]=c.value;else delete m[c.dataset.pubat];S.pubAt=m;save();render();toast(c.value?'Visible par les familles à partir du '+new Date(c.value).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'Visible par les familles dès maintenant');});
 document.addEventListener('change',ev=>{const c=ev.target.closest&&ev.target.closest('[data-pubev]');if(!c)return;S.pubE=Object.assign({},S.pubE||{},{[c.dataset.pubev]:c.checked});save();render();toast(c.checked?'Visible sur la page des familles':'Caché aux familles');});
 document.addEventListener('change',ev=>{const c=ev.target.closest&&ev.target.closest('[data-pub]');if(!c)return;S.pub=Object.assign({},S.pub||{},{[c.dataset.pub]:c.checked});save();render();toast(c.checked?'Catégorie visible sur la page des familles':'Catégorie cachée aux familles');});
 function snapshotPub(){const out={},cn={};const CN2={collecte:'Collectes',vie:'Vie de l’école',conseil:'Conseils et élections',orga:'Organisation',info:'Infos pratiques'};
  evs().filter(pubEv).forEach(e=>{const b=bdcEv(e),r=refOf(orgKey(e));cn[e.cat]=CN2[e.cat]||catName(e.cat);
-  out['P:ev/'+e.id]={id:e.id,d:e.d,title:e.title||'',cat:e.cat||'',txt:outTxt(e),svg:svgFor(e),cmd:b&&b.cmd||'',vente:b&&b.nom||'',ref:r&&r.t?{p:(r.p||r.n||''),t:r.t}:null};});
+  out['P:ev/'+e.id]={id:e.id,d:e.d,vis:(S.pubAt||{})[e.id]||'',title:e.title||'',cat:e.cat||'',txt:outTxt(e),svg:svgFor(e),cmd:b&&b.cmd||'',vente:b&&b.nom||'',ref:r&&r.t?{p:(r.p||r.n||''),t:r.t}:null};});
  let J=[];try{J=JSON.parse(localStorage.getItem('pelb-jalons-v1')||'[]')||[];}catch(_){}
  if(!Array.isArray(J)||!J.length)J=window.PELB_JALONS_DEF||[];
  let FR='';try{const s=document.getElementById('fsvg');if(s&&s.innerHTML){const c=s.cloneNode(true);c.querySelectorAll('[tabindex]').forEach(x=>x.removeAttribute('tabindex'));c.removeAttribute('id');c.setAttribute('width','100%');c.removeAttribute('height');FR=c.outerHTML;}}catch(_){}
@@ -1164,6 +1170,7 @@ else if(a==='org'){lastCard=e.id;location.hash='org-'+orgKey(e);}
 else if(a==='notes'){OPEN.notes.has(e.id)?OPEN.notes.delete(e.id):OPEN.notes.add(e.id);render();const ta=document.querySelector('#c-'+e.id+' textarea[data-note]');if(ta)ta.focus();}
 else if(a==='sched'){OPEN.sched.has(e.id)?OPEN.sched.delete(e.id):OPEN.sched.add(e.id);render();}
 else if(a==='close-sched'){OPEN.sched.delete(e.id);render();}
+else if(a==='pubat-clear'){const m=Object.assign({},S.pubAt||{});delete m[e.id];S.pubAt=m;save();render();toast('Visible par les familles dès maintenant');}
 else if(a==='open-edit'){OPEN.edit.add(e.id);render();const ta=document.querySelector('#c-'+e.id+' textarea');if(ta)ta.focus();}
 else if(a==='close-edit'){OPEN.edit.delete(e.id);render();document.getElementById('c-'+e.id)?.scrollIntoView({block:'nearest'});toast('Modifications enregistrées');}
 else if(a==='reset-img'){resetImg(e);}
