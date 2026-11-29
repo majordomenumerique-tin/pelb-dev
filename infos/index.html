@@ -34,7 +34,7 @@
 @media (max-width:620px){.card{grid-template-columns:1fr}.card .vis{max-width:260px}.next{grid-template-columns:80px 1fr}}
 .badge.avenir{background:#e3f6ea;color:#11592c}</style>
 <meta name="robots" content="noindex,nofollow">
-<meta name="version" content="2026-11-30 00:34">
+<meta name="version" content="2026-11-30 00:35">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icone.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -49,9 +49,9 @@
   <section class="annee" id="annee" hidden></section>
   <p class="help">Cette page présente les infos que l’association partage avec les familles. « Partager » envoie l’info à vos proches ; « Ajouter à mon agenda » l’inscrit dans votre calendrier ; « Bon de commande » ouvre la page de commande en ligne.</p>
 </main>
-<script src="../conf.js?v=1795995280"></script>
+<script src="../conf.js?v=1795995349"></script>
 <script>window.ACCES={titre:"PELB – Infos aux familles",sous:"Parents d’élèves de l’école Louise de Bettignies · Parmain",logo:"../logo.png",lire:["P:"],sync:[],barre:".top-in",lienInfos:location.origin+location.pathname,voirApp:"../",avant:function(d){window.INFOS=d}};</script>
-<script src="../acces.js?v=1795995280"></script>
+<script src="../acces.js?v=1795995349"></script>
 <script type="text/plain" data-app>
 (function () {
   "use strict";
@@ -64,7 +64,7 @@
   var telIntl = function (t) { var d = String(t || "").replace(/\D/g, ""); return d.indexOf("00") === 0 ? d.slice(2) : d.charAt(0) === "0" ? "33" + d.slice(1) : d; };
   var telFr = function (t) { var d = String(t || "").replace(/\D/g, ""); if (d.indexOf("33") === 0 && d.length === 11) d = "0" + d.slice(2); return d.replace(/(\d{2})(?=\d)/g, "$1 ").trim(); };
   var futur = function (e) { return Dt(e.d) > new Date(today.getTime() + 864e5 - 1); };
-  var filtre = EV.some(futur) ? "avenir" : "recent";
+  var filtre = "recent";
   function garde(e, f) {
     if (f === "avenir") return futur(e);
     if (f === "recent") return !futur(e) && Dt(e.d) >= new Date(today.getTime() - 60 * 864e5);
