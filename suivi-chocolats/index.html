@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PELB – Suivi chocolats de Noël</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<meta name="robots" content="noindex,nofollow">
+<meta name="version" content="2026-11-29 19:38">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icone.png">
+<meta name="theme-color" content="#1a2f6e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+</head>
+<body class="k-suivi">
+<!-- KIT « BON DE COMMANDE » — fichier de suivi. Pour créer un nouveau suivi : dupliquer tous les fichiers et ne modifier que config.js (le même que celui du bon de commande). -->
+<header class="top">
+  <div class="top-in">
+    <div class="brand"><img id="k-logo" alt="" width="40" height="40" hidden><div><span class="lab">Suivi des commandes</span><b id="k-title">Suivi</b></div></div>
+    <a class="btn" id="k-cmdlink" target="_blank" rel="noopener" hidden>Bon de commande ↗</a>
+  </div>
+  <nav class="tabs" aria-label="Onglets du suivi">
+    <button type="button" data-tab="commandes" aria-pressed="true">Commandes</button>
+    <button type="button" data-tab="recap" aria-pressed="false">Récap</button>
+    <button type="button" data-tab="tarifs" aria-pressed="false">Tarifs</button>
+    <button type="button" data-tab="aide" aria-pressed="false">Aide</button>
+  </nav>
+</header>
+
+<main>
+  <section class="panel" id="vt-bloc" hidden></section>
+  <p class="banner" id="k-state" hidden></p>
+
+  <section id="tab-commandes">
+    <div class="kpis" id="k-kpis"></div>
+    <div class="acts main" id="k-main">
+      <button type="button" class="btn pri" id="b-coller">Coller une commande WhatsApp</button>
+      <button type="button" class="btn" id="b-saisie">Saisir un bon papier</button>
+    </div>
+
+    <div class="panel" id="p-coller" hidden>
+      <h2>Coller une commande WhatsApp</h2>
+      <p class="hint">Dans WhatsApp, appuyez longuement sur le message de commande, choisissez « Copier », puis collez-le ici. Vous pouvez coller plusieurs commandes d'un coup.</p>
+      <textarea id="paste" aria-label="Message de commande à importer" placeholder="Collez ici le ou les messages de commande…"></textarea>
+      <div class="acts"><button type="button" class="btn pri" id="b-imp">Importer</button><button type="button" class="btn" id="b-impx">Fermer</button></div>
+      <div class="res" id="imp-res" aria-live="polite"></div>
+    </div>
+
+    <div class="panel" id="p-saisie" hidden>
+      <h2 id="s-title">Saisir un bon papier</h2>
+      <p class="hint" id="s-hint"></p>
+      <div id="s-pick"></div>
+      <div class="sum"><span>Total du bon</span><b id="s-total">0 €</b></div>
+      <div class="two">
+        <div><label for="s-nom">Nom</label><input id="s-nom" autocomplete="off"></div>
+        <div><label for="s-prenom">Prénom</label><input id="s-prenom" autocomplete="off"></div>
+      </div>
+      <div class="two">
+        <div id="f-s-eleve"><label for="s-eleve" id="l-s-eleve">Élève</label><input id="s-eleve" autocomplete="off"></div>
+        <div id="f-s-classe"><label for="s-classe" id="l-s-classe">Classe</label><select id="s-classe"></select></div>
+      </div>
+      <div class="two">
+        <div><label for="s-tel">Téléphone <small>(facultatif)</small></label><input id="s-tel" type="tel" inputmode="tel" autocomplete="off"></div>
+        <div><label for="s-pay">Paiement</label><select id="s-pay"></select></div>
+      </div>
+      <div class="two">
+        <div><label for="s-st">Statut</label><select id="s-st"></select></div>
+        <div><label for="s-note">Remarque <small>(facultatif)</small></label><input id="s-note" autocomplete="off"></div>
+      </div>
+      <p class="err" id="s-err" role="alert"></p>
+      <div class="acts"><button type="button" class="btn pri" id="b-save">Enregistrer</button><button type="button" class="btn" id="b-savex">Fermer</button></div>
+    </div>
+
+    <div class="tools">
+      <input type="search" id="k-q" placeholder="Rechercher un nom, un n° de commande…" aria-label="Rechercher une commande">
+      <select id="k-fcl" aria-label="Filtrer par classe"></select>
+    </div>
+    <div class="chips" id="k-fst"></div>
+    <div class="list" id="k-list"></div>
+  </section>
+
+  <section id="tab-recap" hidden>
+    <div class="acts"><button type="button" class="btn pri" id="b-xlsx">Exporter en Excel (.xlsx)</button><button type="button" class="btn" id="b-tsv">Copier le tableau des commandes</button></div>
+    <div id="k-recap"></div>
+    <details class="danger">
+      <summary>Fin de la vente : effacer les commandes</summary>
+      <p class="hint">Quand la vente est terminée et les commandes remises, exportez le fichier Excel pour l'archive de l'association, puis effacez les commandes : elles contiennent des noms et des numéros de téléphone.</p>
+      <button type="button" class="btn del" id="b-wipe">Effacer toutes les commandes</button>
+    </details>
+  </section>
+
+  <section id="tab-tarifs" hidden>
+    <div class="panel" id="v-regl">
+      <h2>Réglages de la vente</h2>
+      <p class="hint">Le responsable est la personne que les familles peuvent joindre sur WhatsApp. Son prénom et son numéro s'affichent sur le bon de commande.</p>
+      <div id="v-rech" hidden><label for="v-q">Rechercher dans les Coordonnées</label><input type="search" id="v-q" autocomplete="off" placeholder="Quelques lettres du prénom ou du nom, ou quelques chiffres du numéro"><div id="v-res" class="v-res"></div></div>
+      <div class="two">
+        <div><label for="v-prenom">Prénom du responsable</label><input id="v-prenom" autocomplete="off"></div>
+        <div><label for="v-tel">Son numéro WhatsApp</label><input id="v-tel" type="tel" inputmode="tel" autocomplete="off" placeholder="06 12 34 56 78"></div>
+      </div>
+      <label class="chk"><input type="checkbox" id="v-ouverte"> Vente ouverte : le bon de commande en ligne accepte les commandes</label>
+      <p class="err" id="v-err" role="alert"></p>
+      <div class="acts"><button type="button" class="btn pri" id="v-save">Enregistrer les réglages</button><a class="btn" id="v-lien" target="_blank" rel="noopener">Voir le bon de commande ↗</a></div>
+    </div>
+    <div class="panel" id="c-edit">
+      <h2>Modifier le bon de commande</h2>
+      <p class="hint">Changez ici les articles et les prix proposés aux familles. Rien n'est modifié tant que vous n'avez pas appuyé sur « Enregistrer le bon de commande ».</p>
+      <p class="hint" id="c-etat"></p>
+      <div class="acts"><button type="button" class="btn pri" id="c-ouvrir">Modifier les articles</button><label class="btn" for="c-pdf">Charger un PDF…</label><input type="file" id="c-pdf" accept="application/pdf,.pdf" hidden></div>
+      <p class="err" id="c-err" role="alert"></p>
+      <div id="c-zone" hidden>
+        <div id="c-rayons"></div>
+        <div class="acts"><button type="button" class="btn" id="c-addr">+ Ajouter un rayon</button></div>
+        <div class="acts c-fin"><button type="button" class="btn pri" id="c-save">Enregistrer le bon de commande</button><button type="button" class="btn" id="c-annul">Annuler</button><button type="button" class="btn dg" id="c-origine">Revenir au bon d'origine</button></div>
+      </div>
+    </div>
+    <div id="k-tarifs"></div>
+  </section>
+
+  <section id="tab-aide" class="aide" hidden>
+    <h2 class="sec">Mode d'emploi du suivi</h2>
+    <ol>
+      <li><b>Une commande en ligne arrive toute seule</b> : dès que la famille appuie sur « Envoyer ma commande », elle apparaît ici avec la mention « En ligne ». Rien à recopier.</li>
+      <li><b>Une commande arrive quand même par WhatsApp</b> : appui long sur le message, « Copier », puis ici « Coller une commande WhatsApp » et « Importer ». La commande s'ajoute avec ses articles, son total et son numéro. Un message déjà importé est mis à jour, il n'est pas compté deux fois.</li>
+      <li><b>Un bon papier arrive</b> : « Saisir un bon papier », recopiez les articles et les coordonnées, puis « Enregistrer ». Le formulaire reste ouvert pour enchaîner les bons suivants.</li>
+      <li><b>Suivre chaque commande</b> : le statut se change dans la liste (Reçue, Confirmée, Payée, Remise, Annulée). « Confirmer » ouvre WhatsApp avec un message de confirmation pour la famille.</li>
+      <li><b>Onglet Récap</b> : les quantités par article à commander au fournisseur, le détail par groupe (classe, équipe…) pour préparer la distribution, et ce qui est encaissé.</li>
+      <li><b>Exporter</b> : « Exporter en Excel » crée un fichier avec les onglets Commandes, Lignes, Récap et Tarifs.</li>
+      <li><b>Fin de la vente</b> : exportez, puis effacez les commandes depuis l'onglet Récap.</li>
+      <li><b>Responsable de la vente</b> : onglet Tarifs, bloc « Réglages de la vente ». Son prénom et son numéro WhatsApp s'affichent sur le bon de commande pour les questions des familles. On y ferme aussi la vente.</li>
+    </ol>
+    <p>Les commandes sont partagées entre les organisateurs : seuls les comptes Responsable et Organisateur les voient et les modifient.</p>
+  </section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="../conf.js"></script>
+<script src="../applique.js"></script>
+<script src="config.js"></script>
+<script>window.ACCES={titre:"PELB – Suivi des commandes",sous:(window.KIT_CONFIG.vente.titre||"")+" · réservé aux organisateurs",logo:"../logo.png",lire:["O:"+KIT_CONFIG.vente.code+"/","V:","C:contacts/"],ns:{orders:"O:"+KIT_CONFIG.vente.code+"/",vente:"V:"+KIT_CONFIG.vente.code+"/"},barre:".top-in",avant:function(d,me){var V="V:"+KIT_CONFIG.vente.code+"/",c=d[V+"catalogue"],L={};window.KIT_CATALOGUE_ORIGINE=KIT_CONFIG.catalogue;if(c&&Array.isArray(c.catalogue)&&c.catalogue.length){KIT_CONFIG.catalogue=c.catalogue;window.KIT_CATALOGUE_MODIFIE=c.maj||true}if(d[V+"config"]&&window.PELB_APPLIQUE)PELB_APPLIQUE(KIT_CONFIG,d[V+"config"]);if(KIT_CONFIG.dynamique)KIT_CONFIG.liens={commande:"../vente/?v="+KIT_CONFIG.vente.code};Object.keys(d).forEach(function(k){var m=/^V:([A-Z]{2,6})\/(config|reglages)$/.exec(k);if(m){L[m[1]]=L[m[1]]||{};L[m[1]][m[2]]=d[k]}});window.PELB_VENTES=L;window.PELB_MOI=me;document.title=(KIT_CONFIG.vente.emoji?KIT_CONFIG.vente.emoji+" ":"")+KIT_CONFIG.vente.titre+" – Suivi des commandes"}};</script>
+<script src="../acces.js"></script>
+<script type="text/plain" data-app data-src="core.js"></script>
+<script type="text/plain" data-app data-src="suivi.js"></script>
+<script type="text/plain" data-app data-src="../vente.js"></script>
+<script type="text/plain" data-app data-src="../catalogue.js"></script>
+<script type="text/plain" data-app data-src="../ventes.js"></script>
+<div id="dev-bandeau" style="position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#c2410c;color:#fff;font:700 13px Nunito,Arial,sans-serif;text-align:center;padding:6px 10px;box-shadow:0 -2px 8px rgba(0,0,0,.25)">🧪 VERSION DE TEST — données de test, séparées du vrai PELB · ne pas diffuser</div><script>document.title="[TEST] "+document.title;document.documentElement.style.paddingBottom="34px"</script>
+</body>
+</html>

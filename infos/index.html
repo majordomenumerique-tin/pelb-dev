@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PELB – Infos aux familles</title>
+<meta name="theme-color" content="#1a2f6e">
+<meta property="og:title" content="PELB – Infos aux familles">
+<meta property="og:description" content="Les infos de l’association des parents d’élèves de l’école Louise de Bettignies : événements, messages, bons de commande.">
+<meta property="og:image" content="https://pelb-parmain.netlify.app/apercu.jpg">
+<link rel="icon" type="image/png" href="../logo.png">
+<style>
+:root{--ink:#152455;--mut:#5b6785;--line:#dfe4f1;--bg:#f4f6fb;--card:#fff;--pri:#2b54c8;--wa:#1fa855}
+*{box-sizing:border-box}body{margin:0;font-family:Nunito,system-ui,-apple-system,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+.top{background:#1a2f6e;color:#fff;position:sticky;top:0;z-index:5}.top-in{max-width:980px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top img{width:42px;height:42px;border-radius:50%;background:#fff}.top h1{font-size:18px;margin:0;line-height:1.15}.top small{display:block;opacity:.8;font-weight:600;font-size:12px}
+.wrap{max-width:980px;margin:0 auto;padding:14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 14px}.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font:inherit;font-weight:700;font-size:14px;color:var(--ink);cursor:pointer}.chip[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.next{background:linear-gradient(135deg,#1a2f6e,#2b54c8);color:#fff;border-radius:18px;padding:14px;display:grid;grid-template-columns:110px 1fr;gap:14px;align-items:center;margin-bottom:16px}.next .vis{border-radius:12px;overflow:hidden}.next .lab{font-size:12px;font-weight:800;opacity:.85;text-transform:uppercase;letter-spacing:.03em}.next h2{margin:4px 0;font-size:20px}
+.month{text-transform:capitalize;font-size:17px;margin:22px 0 8px;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;display:grid;grid-template-columns:150px 1fr;gap:14px;margin-bottom:12px}
+.vis svg,.vis img{display:block;width:100%;height:auto}.vis{border-radius:12px;overflow:hidden;align-self:start}
+.meta{font-size:13px;color:var(--mut);font-weight:700}.badge{display:inline-block;background:#eef2ff;color:#2b3f8f;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800;margin-left:6px}
+.card h3{margin:4px 0 6px;font-size:18px}
+.txt{white-space:pre-wrap;line-height:1.45;font-size:15px;max-height:6.2em;overflow:hidden;position:relative}.txt.open{max-height:none}
+.more{background:none;border:0;color:var(--pri);font:inherit;font-weight:800;padding:4px 0;cursor:pointer}
+.ref{margin:8px 0 0;font-size:14px;font-weight:700}.ref a{color:var(--pri)}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:7px 11px;font:inherit;font-weight:800;font-size:14px;text-decoration:none;cursor:pointer}
+.btn.wa{background:var(--wa);border-color:var(--wa);color:#fff}.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.empty{background:#fff;border:1px dashed var(--line);border-radius:14px;padding:20px;text-align:center;color:var(--mut)}
+.annee{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:22px}.annee h2{margin:0 0 8px;font-size:18px}.annee li{margin:4px 0}
+.frise{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:16px}.fhead{display:flex;justify-content:space-between;align-items:center;gap:10px}.fhead h2{margin:0;font-size:18px}.fsub{color:var(--mut);font-size:13px;margin:6px 0 8px}.fscroll{overflow-x:auto}.fscroll svg{display:block;min-width:620px;width:100%;height:auto;font-family:Nunito,Arial,sans-serif}
+.help{color:var(--mut);font-size:13px;margin:22px 0 40px}
+@media (max-width:620px){.card{grid-template-columns:1fr}.card .vis{max-width:260px}.next{grid-template-columns:80px 1fr}}
+</style>
+<meta name="robots" content="noindex,nofollow">
+<meta name="version" content="2026-11-29 19:38">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icone.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+</head>
+<body>
+<header class="top"><div class="top-in"><img src="../logo.png" alt=""><div><h1>Infos aux familles</h1><small>Parents d’élèves · École Louise de Bettignies · Parmain</small></div></div></header>
+<main class="wrap">
+  <section class="frise" id="frise" hidden><div class="fhead"><h2>📅 L’année en un coup d’œil</h2><button class="btn" id="ftog" aria-expanded="true">Masquer la frise</button></div><div id="fbody"><p class="fsub">Les temps forts de l’année à l’école Louise de Bettignies, de septembre à août.</p><div class="fscroll" id="fsvg"></div></div></section>
+  <div id="next"></div>
+  <div class="chips" id="chips"></div>
+  <div id="list"><p class="empty">Chargement des infos…</p></div>
+  <section class="annee" id="annee" hidden></section>
+  <p class="help">Cette page présente les infos que l’association partage avec les familles. « Partager » envoie l’info à vos proches ; « Ajouter à mon agenda » l’inscrit dans votre calendrier ; « Bon de commande » ouvre la page de commande en ligne.</p>
+</main>
+<script src="../conf.js"></script>
+<script>window.ACCES={titre:"PELB – Infos aux familles",sous:"Parents d’élèves de l’école Louise de Bettignies · Parmain",logo:"../logo.png",lire:["P:"],sync:[],barre:".top-in",lienInfos:location.origin+location.pathname,avant:function(d){window.INFOS=d}};</script>
+<script src="../acces.js"></script>
+<script type="text/plain" data-app>
+(function () {
+  "use strict";
+  var D = window.INFOS || {}, M = D["P:meta"] || {}, $ = function (i) { return document.getElementById(i); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var EV = Object.keys(D).filter(function (k) { return k.indexOf("P:ev/") === 0; }).map(function (k) { return D[k]; }).filter(function (e) { return e && /^\d{4}-\d{2}-\d{2}$/.test(e.d); }).sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
+  var CATS = M.cats || {}, today = new Date(); today.setHours(0, 0, 0, 0);
+  var Dt = function (s) { return new Date(s + "T12:00:00"); };
+  var fdate = function (s) { return Dt(s).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }); };
+  var telIntl = function (t) { var d = String(t || "").replace(/\D/g, ""); return d.indexOf("00") === 0 ? d.slice(2) : d.charAt(0) === "0" ? "33" + d.slice(1) : d; };
+  var telFr = function (t) { var d = String(t || "").replace(/\D/g, ""); if (d.indexOf("33") === 0 && d.length === 11) d = "0" + d.slice(2); return d.replace(/(\d{2})(?=\d)/g, "$1 ").trim(); };
+  var filtre = "recent";
+  function garde(e, f) {
+    if (f === "recent") return Dt(e.d) >= new Date(today.getTime() - 60 * 864e5);
+    if (f === "tous") return true;
+    return e.cat === f;
+  }
+  function chips() {
+    var F = [["recent", "Récentes"], ["tous", "Toutes"]].concat(Object.keys(CATS).map(function (k) { return [k, CATS[k]]; }));
+    $("chips").innerHTML = F.map(function (x) { var n = EV.filter(function (e) { return garde(e, x[0]); }).length; return '<button class="chip" data-f="' + esc(x[0]) + '" aria-pressed="' + (filtre === x[0]) + '">' + esc(x[1]) + " (" + n + ")</button>"; }).join("");
+  }
+  function gcal(e) {
+    var d = e.d.replace(/-/g, ""), f = new Date(Dt(e.d).getTime() + 864e5), d2 = f.getFullYear() + String(f.getMonth() + 1).padStart(2, "0") + String(f.getDate()).padStart(2, "0");
+    return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent("PELB – " + e.title) + "&dates=" + d + "/" + d2 + "&details=" + encodeURIComponent(e.txt.slice(0, 1500));
+  }
+  function ics(e) {
+    var z = function (s) { return String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n"); }, d = e.d.replace(/-/g, ""), f = new Date(Dt(e.d).getTime() + 864e5), d2 = f.getFullYear() + String(f.getMonth() + 1).padStart(2, "0") + String(f.getDate()).padStart(2, "0");
+    var t = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//PELB//Infos//FR", "BEGIN:VEVENT", "UID:" + e.id + "@pelb-infos", "DTSTAMP:" + new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z", "DTSTART;VALUE=DATE:" + d, "DTEND;VALUE=DATE:" + d2, "SUMMARY:" + z("PELB – " + e.title), "DESCRIPTION:" + z(e.txt.slice(0, 1500)), "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+    var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([t], { type: "text/calendar" })); a.download = "PELB-" + e.id + ".ics"; document.body.appendChild(a); a.click(); a.remove();
+  }
+  function ref(e) {
+    if (!e.ref || !e.ref.t) return "";
+    return '<p class="ref">📞 Contact : ' + esc(e.ref.p) + ' – <a href="tel:+' + esc(telIntl(e.ref.t)) + '">' + esc(telFr(e.ref.t)) + '</a> · <a href="https://wa.me/' + esc(telIntl(e.ref.t)) + '" target="_blank" rel="noopener">WhatsApp</a></p>';
+  }
+  function actes(e) {
+    return '<div class="acts">' + (e.cmd ? '<a class="btn pri" href="' + esc(e.cmd) + '" target="_blank" rel="noopener">🧾 Bon de commande</a>' : "") +
+      '<a class="btn wa" href="https://wa.me/?text=' + encodeURIComponent(e.txt) + '" target="_blank" rel="noopener">Partager sur WhatsApp</a>' +
+      '<a class="btn" href="sms:?&body=' + encodeURIComponent(e.txt) + '">SMS</a>' +
+      '<a class="btn" href="' + esc(gcal(e)) + '" target="_blank" rel="noopener">📅 Google Agenda</a><button class="btn" data-ics="' + esc(e.id) + '">📅 Agenda iPhone</button></div>';
+  }
+  function carte(e) {
+    var cat = CATS[e.cat] ? '<span class="badge">' + esc(CATS[e.cat]) + "</span>" : "";
+    return '<article class="card"><div class="vis">' + (e.svg || "") + '</div><div><div class="meta">Info du ' + esc(fdate(e.d)) + cat + "</div><h3>" + esc(e.title) + '</h3><div class="txt" id="t-' + esc(e.id) + '">' + esc(e.txt) + "</div>" +
+      (e.txt.split("\n").length > 4 || e.txt.length > 260 ? '<button class="more" data-more="' + esc(e.id) + '">Lire la suite</button>' : "") + ref(e) + actes(e) + "</div></article>";
+  }
+  function dessiner() {
+    chips();
+    var V = EV.filter(function (e) { return garde(e, filtre); }), m = "", h = "";
+    V = V.slice().reverse();
+    V.forEach(function (e) { var mm = Dt(e.d).toLocaleDateString("fr-FR", { month: "long", year: "numeric" }); if (mm !== m) { h += '<h2 class="month">' + esc(mm) + "</h2>"; m = mm; } h += carte(e); });
+    $("list").innerHTML = h || '<p class="empty">' + (EV.length ? (filtre === "recent" ? "Pas d’info ces deux derniers mois : voir « Toutes »." : "Aucune info dans cette rubrique pour le moment.") : "Aucune info publiée pour le moment. Revenez bientôt !") + "</p>";
+    var n = EV[EV.length - 1];
+    $("next").innerHTML = n ? '<div class="next"><div class="vis">' + (n.svg || "") + '</div><div><div class="lab">Dernière info · ' + esc(fdate(n.d)) + "</div><h2>" + esc(n.title) + '</h2><div class="acts">' + (n.cmd ? '<a class="btn" href="' + esc(n.cmd) + '" target="_blank" rel="noopener">🧾 Bon de commande</a>' : "") + '<a class="btn" href="#t-' + esc(n.id) + '">Voir l’info</a></div></div></div>' : "";
+    var J = (M.jalons || []).filter(function (j) { return j && j.t; });
+    if (M.frise) {
+      $("fsvg").innerHTML = M.frise; $("frise").hidden = false; J = [];
+      /* mois en cours en rouge, recalculé à l'ouverture (la frise a pu être publiée un autre mois) */
+      var MC = (new Date().getMonth() + 4) % 12, sv = $("fsvg").querySelector("svg"), cur = sv && sv.querySelector(".mocur"), t0 = sv && sv.querySelector('.mo[data-mo="0"]');
+      if (sv) {
+        [].forEach.call(sv.querySelectorAll(".mo"), function (t) { var on = +t.getAttribute("data-mo") === MC; t.setAttribute("fill", on ? "#D92D20" : "#3a4466"); t.setAttribute("font-weight", on ? "700" : "400"); });
+        if (cur) cur.setAttribute("x", String(40 + 50 * MC));
+      }
+    }
+    if (J.length) {
+      var MO = ["septembre", "octobre", "novembre", "décembre", "janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août"];
+      J = J.slice().sort(function (a, b) { return (a.m || 0) - (b.m || 0); });
+      $("annee").innerHTML = "<h2>📅 L’année en un coup d’œil</h2><ul>" + J.map(function (j) { return "<li><b>" + esc(MO[j.m] || "") + "</b> · " + esc(j.t) + (j.s ? " <small>(" + esc(j.s) + ")</small>" : "") + "</li>"; }).join("") + "</ul>";
+      $("annee").hidden = false;
+    }
+  }
+  try { if (localStorage.getItem("pelb-infos-frise") === "0") { $("fbody").hidden = true; $("ftog").textContent = "Afficher la frise"; $("ftog").setAttribute("aria-expanded", "false"); } } catch (x) {}
+  $("ftog").addEventListener("click", function () { var o = $("fbody").hidden; $("fbody").hidden = !o; this.textContent = o ? "Masquer la frise" : "Afficher la frise"; this.setAttribute("aria-expanded", String(o)); try { localStorage.setItem("pelb-infos-frise", o ? "1" : "0"); } catch (x) {} });
+  document.addEventListener("click", function (ev) {
+    var c = ev.target.closest("[data-f]"); if (c) { filtre = c.dataset.f; dessiner(); return; }
+    var mo = ev.target.closest("[data-more]"); if (mo) { var t = $("t-" + mo.dataset.more); t.classList.toggle("open"); mo.textContent = t.classList.contains("open") ? "Réduire" : "Lire la suite"; return; }
+    var ic = ev.target.closest("[data-ics]"); if (ic) { var e = EV.filter(function (x) { return x.id === ic.dataset.ics; })[0]; if (e) ics(e); }
+  });
+  dessiner();
+})();
+</script>
+<div id="dev-bandeau" style="position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#c2410c;color:#fff;font:700 13px Nunito,Arial,sans-serif;text-align:center;padding:6px 10px;box-shadow:0 -2px 8px rgba(0,0,0,.25)">🧪 VERSION DE TEST — données de test, séparées du vrai PELB · ne pas diffuser</div><script>document.title="[TEST] "+document.title;document.documentElement.style.paddingBottom="34px"</script>
+</body>
+</html>
