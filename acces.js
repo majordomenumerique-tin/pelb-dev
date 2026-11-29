@@ -300,7 +300,7 @@
       [].forEach.call(c.querySelectorAll("[data-s]"), function (b) { b.onclick = function () { deux(b, function () { run("compteSupprimer", [CL[b.dataset.s].id]).then(comptes).catch(function (e) { toast(e.message); }); }); }; });
     }).catch(function (e) { var c = $("clst"); if (c) c.innerHTML = '<div class="amsg err">' + esc(e.message) + "</div>"; });
     var lienInv = function (code) {
-      var u = (A.lienInfos || location.origin + "/infos/") + "?invit=" + encodeURIComponent(code), t = "Bonjour à tous 👋\nPour suivre les infos de l’association (événements, messages, bons de commande), créez votre accès famille ici :\n" + u + "\nCode d’invitation : " + code + "\nVous choisissez vous-même votre identifiant et votre code.";
+      var u = (A.lienInfos || new URL("infos/", document.baseURI).href) + "?invit=" + encodeURIComponent(code), t = "Bonjour à tous 👋\nPour suivre les infos de l’association (événements, messages, bons de commande), créez votre accès famille ici :\n" + u + "\nCode d’invitation : " + code + "\nVous choisissez vous-même votre identifiant et votre code.";
       $("cil").innerHTML = code ? '<p class="aaide">Lien à partager : <a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(u) + '</a></p><div class="aacts"><a class="abtn wa" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(t) + '">Partager sur WhatsApp</a><a class="abtn" href="sms:?&body=' + encodeURIComponent(t) + '">Partager par SMS</a></div>' : '<p class="aaide">Inscriptions fermées.</p>';
     };
     run("invitationLire").then(function (o) { if (!$("civ")) return; $("civ").value = o.code; lienInv(o.code); }).catch(function () {});
@@ -311,7 +311,7 @@
     $("mx").onclick = function () { comptes(); }; $("mb").onclick = function () { run("compteModifier", [u.id, $("mp").value, $("mn").value, $("mr").value, u.actif]).then(function (r) { comptes("✓ " + r); }).catch(function (e) { msg("mm", e.message, "err"); }); };
   }
   function afficherCode(o) {
-    var t = "Bonjour,\nVoici ton accès à l’outil d’organisation " + (A.titre || "") + " :\n" + (A.lien || location.origin + "/") + "\nIdentifiant : " + o.id + "\nCode : " + o.code + "\nTu pourras changer ce code une fois connecté (bouton à ton nom).";
+    var t = "Bonjour,\nVoici ton accès à l’outil d’organisation " + (A.titre || "") + " :\n" + (A.lien || new URL("./", document.baseURI).href) + "\nIdentifiant : " + o.id + "\nCode : " + o.code + "\nTu pourras changer ce code une fois connecté (bouton à ton nom).";
     ov(tete("Code personnel", 0) + '<div class="amsg ok">' + esc(o.msg) + '</div><p>Code à transmettre à la personne :</p><div class="acode">' + esc(o.code) + '</div><p class="aaide">Ce code ne sera plus affiché. La personne pourra le remplacer par le sien.</p><a class="abtn pri" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(t) + '">Envoyer l’accès par WhatsApp (message privé)</a><button class="abtn" id="ab">Retour aux comptes</button>'); lier(); $("ab").onclick = function () { comptes(); };
   }
   function journal() {
