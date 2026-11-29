@@ -267,6 +267,7 @@
     var R = ME.role === "responsable";
     ov(tete("👤 " + esc(ME.nom)) + '<p class="aaide">Rôle : <b>' + esc(ROLES[ME.role]) + "</b>. " + (ME.role === "information" ? "Vous suivez les infos de l’association." : "Les modifications sont enregistrées pour toute l’équipe.") + "</p>" +
       (ME.role !== "information" && A.voirInfos ? '<a class="abtn" href="' + esc(A.voirInfos) + '">👪 Voir la page des familles</a>' : "") +
+      (ME.role !== "information" && A.voirApp ? '<a class="abtn" href="' + esc(A.voirApp) + '">← Revenir à l’outil PELB</a>' : "") +
       (R ? '<button class="abtn pri" data-a="comptes">👥 Comptes et rôles</button><button class="abtn" data-a="journal">🕘 Journal des modifications</button>' : "") +
       '<button class="abtn" data-a="code">🔑 Changer mon code</button><button class="abtn" data-a="sortir">⎋ Se déconnecter</button>' + version()); lier();
   }
