@@ -21,7 +21,7 @@
   var NS = A.ns || {}, SYNC = A.sync || [], LIRE = A.lire || ["L:", "C:"];
   function pre(c) { return NS[c] || ("C:" + c + "/"); }
 
-  var CSS = "body.locked>*:not(#acc):not(#atoast){display:none!important}#acc{display:none}body.locked #acc{display:block;min-height:100vh;padding:32px 16px;background:#f3f5fb;color:#14213f;font:16px/1.5 Nunito,system-ui,sans-serif}" +
+  var CSS = "body.locked>*:not(#acc):not(#atoast):not(#dev-bandeau){display:none!important}#acc{display:none}body.locked #acc{display:block;min-height:100vh;padding:32px 16px;background:#f3f5fb;color:#14213f;font:16px/1.5 Nunito,system-ui,sans-serif}" +
     ".acard{max-width:420px;margin:0 auto;background:#fff;border:1px solid #d8deee;border-radius:18px;padding:24px 22px;box-shadow:0 8px 28px rgba(20,33,63,.12)}" +
     ".acard .alogo{display:flex;align-items:center;gap:12px;margin-bottom:14px}.acard .alogo img{width:56px;height:56px;object-fit:contain}.acard h1{font:800 22px Nunito,system-ui,sans-serif;margin:0}.acard h2,.apan h2{font:800 19px Nunito,system-ui,sans-serif;margin:14px 0 4px}" +
     ".acard label,.apan label{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}.acard input,.apan input,.apan select{width:100%;box-sizing:border-box;font:16px Nunito,system-ui,sans-serif;min-height:46px;padding:0 12px;border-radius:10px;border:1px solid #c9d1e6;background:#f6f8fd;color:#14213f}" +
