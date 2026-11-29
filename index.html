@@ -87,7 +87,7 @@ textarea:focus,button:focus-visible,a:focus-visible,input:focus-visible{outline:
 .lnk{background:none;border:0;color:#b4232f;font:700 14px Nunito,sans-serif;text-decoration:underline;cursor:pointer;padding:0}
 .card{align-items:start}
 .vcol{display:flex;flex-direction:column;gap:8px}
-.vbtns{display:grid;grid-template-columns:1fr 1fr;gap:6px}.vbtns .wide{grid-column:1/-1}.vbtns .sbtn svg{width:15px;height:15px}.pubtog{display:inline-flex;align-items:center;gap:5px;font-weight:700;cursor:pointer}
+.pubev{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:6px;padding:5px 6px;border:1px solid #d8deee;border-radius:8px;font-size:12px;font-weight:700;color:#56617d;cursor:pointer;background:#fff}.pubev.on{background:#e3f6ea;border-color:#9fd8b4;color:#11592c}.pubev input{margin:0;accent-color:#1fa855}.vbtns{display:grid;grid-template-columns:1fr 1fr;gap:6px}.vbtns .wide{grid-column:1/-1}.vbtns .sbtn svg{width:15px;height:15px}.pubtog{display:inline-flex;align-items:center;gap:5px;font-weight:700;cursor:pointer}
 .cbody{display:flex;flex-direction:column;gap:10px;min-width:0}
 .chead{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}.chead h3{margin:6px 0 0}
 .ibtn{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--mut);display:grid;place-items:center;cursor:pointer}.ibtn:hover{color:var(--blue);border-color:var(--blue)}
@@ -203,7 +203,7 @@ html{scroll-padding-top:72px}
 @media(max-width:760px){.bgrid{grid-template-columns:1fr}}
 input.auto{background:#eef6ee!important;color:#1d5b2a;font-weight:700}
 </style><meta name="robots" content="noindex,nofollow">
-<meta name="version" content="2026-11-29 23:36">
+<meta name="version" content="2026-11-29 23:42">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#1a2f6e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -257,9 +257,9 @@ input.auto{background:#eef6ee!important;color:#1d5b2a;font-weight:700}
 </div>
 <div id="orgview" hidden></div>
 <div class="toast" id="toast" role="status"></div>
-<script src="conf.js?v=1795991807"></script>
+<script src="conf.js?v=1795992146"></script>
 <script>window.ACCES={titre:"PELB",sous:"Parents d’élèves de l’école Louise de Bettignies · Parmain",logo:(document.querySelector(".brand img")||{}).src||"",lire:["L:","C:","V:","O:","P:"],infos:"infos/",voirInfos:"infos/",sync:["pelb-msg-v1","pelb-jalons-v1"],barre:".navin",avant:function(d){var C={},V={};Object.keys(d).forEach(function(k){var m=/^O:([A-Z]{2,6})\/(.+)$/.exec(k);if(m)(C[m[1]]=C[m[1]]||[]).push(d[k]);m=/^V:([A-Z]{2,6})\//.exec(k);if(m)V[m[1]]=1});window.PELB_CMD=C;window.PELB_VCODES=V;var P={};Object.keys(d).forEach(function(k){if(k.indexOf("P:")===0)P[k]=JSON.stringify(d[k])});window.PELB_PUB=P},avantDe:".navin a.chip[href$=frise]"};</script>
-<script src="acces.js?v=1795991807"></script>
+<script src="acces.js?v=1795992146"></script>
 <script type="text/plain" data-app>
 const SITE=location.href.replace(/[#?].*$/,"").replace(/[^\/]*$/,"");
 /* === Bons de commande en ligne et fichiers de suivi (kit « Bon de commande ») ===
@@ -1075,7 +1075,8 @@ const bdcRow=e=>{const b=bdcEv(e);return b.cmd||b.suivi?`<div class="abdc">${b.c
 function card(e){const t=txt(e),n=todo(t),p=S.plan[e.id],oe=OPEN.edit.has(e.id),os=OPEN.sched.has(e.id),om=OPEN.meta.has(e.id),on=OPEN.notes.has(e.id),hasN=noteGet('m-'+e.id).trim(),prev=t.split('\n').filter(x=>x.trim()).slice(0,3).join(' · ');
 return `<article class="card${S.sent[e.id]?' sent':''}" id="c-${e.id}" data-id="${e.id}">
 <div class="vcol"><div class="vis">${visHtml(e)}${IMG[e.id]?'<span class="own">Votre visuel</span>':''}</div>
-<div class="vbtns"><label class="sbtn">${ic('img')}<span>Changer</span><input type="file" accept="image/*" data-act="upload" class="vh"></label><button class="sbtn" data-act="png">${ic('dl')}<span>Télécharger</span></button>${IMG[e.id]?`<button class="sbtn wide" data-act="reset-img">${ic('undo')}<span>Visuel d’origine</span></button>`:''}</div></div>
+<div class="vbtns"><label class="sbtn">${ic('img')}<span>Changer</span><input type="file" accept="image/*" data-act="upload" class="vh"></label><button class="sbtn" data-act="png">${ic('dl')}<span>Télécharger</span></button>${IMG[e.id]?`<button class="sbtn wide" data-act="reset-img">${ic('undo')}<span>Visuel d’origine</span></button>`:''}</div>
+<label class="pubev${famVis(e)?' on':''}"><input type="checkbox" data-pubev="${esc(e.id)}"${famVis(e)?' checked':''}${document.body.classList.contains('ro')?' disabled':''}> 👪 Visible par les familles</label></div>
 <div class="cbody"><div class="chead"><div><div class="meta"><b>${esc(fdate(e.d))}</b>${toHtml(e.to)}${tagHtml(e.cat)}${S.sent[e.id]?'<span class="planned">✓ Envoyé</span>':''}${p?`<span class="planned">⏰ Programmé ${esc(new Date(p).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</span>`:''}</div>
 <h3>${esc(e.title)}${e.u?' <span class="tag t-orga">Ajouté</span>':''}</h3></div>
 ${om?'':`<button class="ibtn" data-act="meta" aria-label="Modifier l’événement" title="Modifier l’événement">${ic('pen')}</button>`}</div>
@@ -1114,14 +1115,17 @@ const NB=k=>{const f0=filter;filter=k;const n=evs().filter(visible).length;filte
 let h=F.map(([k,l])=>`<button class="chip" data-f="${esc(k)}" aria-pressed="${filter===k}">${esc(l)} (${NB(k)})</button>`).join('');
 h+=addingCat?`<span class="catform"><input id="catname" maxlength="24" placeholder="Nom de la catégorie" aria-label="Nom de la nouvelle catégorie"><span class="sw">${PAL.map((p,i)=>`<button class="swb${i===newCol?' on':''}" data-col="${i}" style="background:${p[0]};border-color:${p[1]}" aria-label="Couleur ${i+1}"></button>`).join('')}</span><button class="btn pri" data-cat="ok">Ajouter</button><button class="btn" data-cat="cancel">Annuler</button></span>`:`<button class="chip add" data-cat="new">+ Catégorie</button>`;
 const isCat=!!(CN[filter]||(S.cats&&S.cats[filter]));
-h+=`<span class="count">${evs().filter(visible).length} message(s)${S.cats&&S.cats[filter]?` · <button class="lnk" data-cat="del">${b0}</button>`:''}${isCat&&!document.body.classList.contains('ro')?` · <label class="pubtog"><input type="checkbox" data-pub="${esc(filter)}"${pubCat(filter)?' checked':''}> 👪 Visible par les familles</label>`:''}</span>`;
+h+=`<span class="count">${evs().filter(visible).length} message(s)${S.cats&&S.cats[filter]?` · <button class="lnk" data-cat="del">${b0}</button>`:''}</span>`;
 document.getElementById('bar').innerHTML=h;}
 let b0='Supprimer cette catégorie';
 /* ---- Page des familles (compte Information) : publication des messages destinés aux parents ---- */
 const PUB_DEF={orga:false};   /* catégories cachées aux familles par défaut */
 const pubCat=k=>{const m=S.pub||{};return k in m?!!m[k]:(k in PUB_DEF?PUB_DEF[k]:true);};
 /* Publié pour les familles : message aux parents, catégorie visible, date d'envoi arrivée (ou marqué envoyé), texte sans « [à compléter] ». */
-const pubEv=e=>e.to!=='T'&&pubCat(e.cat)&&(S.sent[e.id]||D(e.d)<=today)&&!/\[à compléter/i.test(txt(e));
+/* Choix par événement (case sous le visuel) ; à défaut : messages aux parents d'une catégorie visible. */
+const famVis=e=>{const m=S.pubE||{};return e.id in m?!!m[e.id]:(e.to!=='T'&&pubCat(e.cat));};
+const pubEv=e=>famVis(e)&&(S.sent[e.id]||D(e.d)<=today)&&!/\[à compléter/i.test(txt(e));
+document.addEventListener('change',ev=>{const c=ev.target.closest&&ev.target.closest('[data-pubev]');if(!c)return;S.pubE=Object.assign({},S.pubE||{},{[c.dataset.pubev]:c.checked});save();render();toast(c.checked?'Visible sur la page des familles':'Caché aux familles');});
 document.addEventListener('change',ev=>{const c=ev.target.closest&&ev.target.closest('[data-pub]');if(!c)return;S.pub=Object.assign({},S.pub||{},{[c.dataset.pub]:c.checked});save();render();toast(c.checked?'Catégorie visible sur la page des familles':'Catégorie cachée aux familles');});
 function snapshotPub(){const out={},cn={};const CN2={collecte:'Collectes',vie:'Vie de l’école',conseil:'Conseils et élections',orga:'Organisation',info:'Infos pratiques'};
  evs().filter(pubEv).forEach(e=>{const b=bdcEv(e),r=refOf(orgKey(e));cn[e.cat]=CN2[e.cat]||catName(e.cat);
