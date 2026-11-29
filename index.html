@@ -203,7 +203,7 @@ html{scroll-padding-top:72px}
 @media(max-width:760px){.bgrid{grid-template-columns:1fr}}
 input.auto{background:#eef6ee!important;color:#1d5b2a;font-weight:700}
 </style><meta name="robots" content="noindex,nofollow">
-<meta name="version" content="2026-11-29 23:59">
+<meta name="version" content="2026-11-30 00:11">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#1a2f6e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -257,9 +257,9 @@ input.auto{background:#eef6ee!important;color:#1d5b2a;font-weight:700}
 </div>
 <div id="orgview" hidden></div>
 <div class="toast" id="toast" role="status"></div>
-<script src="conf.js?v=1795993185"></script>
+<script src="conf.js?v=1795993893"></script>
 <script>window.ACCES={titre:"PELB",sous:"Parents d’élèves de l’école Louise de Bettignies · Parmain",logo:(document.querySelector(".brand img")||{}).src||"",lire:["L:","C:","V:","O:","P:"],infos:"infos/",voirInfos:"infos/",sync:["pelb-msg-v1","pelb-jalons-v1"],barre:".navin",avant:function(d){var C={},V={};Object.keys(d).forEach(function(k){var m=/^O:([A-Z]{2,6})\/(.+)$/.exec(k);if(m)(C[m[1]]=C[m[1]]||[]).push(d[k]);m=/^V:([A-Z]{2,6})\//.exec(k);if(m)V[m[1]]=1});window.PELB_CMD=C;window.PELB_VCODES=V;var P={};Object.keys(d).forEach(function(k){if(k.indexOf("P:")===0)P[k]=JSON.stringify(d[k])});window.PELB_PUB=P},avantDe:".navin a.chip[href$=frise]"};</script>
-<script src="acces.js?v=1795993185"></script>
+<script src="acces.js?v=1795993893"></script>
 <script type="text/plain" data-app>
 const SITE=location.href.replace(/[#?].*$/,"").replace(/[^\/]*$/,"");
 /* === Bons de commande en ligne et fichiers de suivi (kit « Bon de commande ») ===
@@ -1107,6 +1107,7 @@ if(filter==='sent')return !!S.sent[e.id];
 if(filter==='all')return true;
 if(filter==='toP')return e.to!=='T';
 if(filter==='toT')return e.to==='T';
+if(filter==='fam')return famVis(e);
 return e.cat===filter;}
 
 function renderNext(){const L=evs();const n=L.find(e=>!S.sent[e.id]&&D(e.d)>=today)||L.find(e=>!S.sent[e.id]);const box=document.getElementById('next');
@@ -1114,7 +1115,7 @@ if(!n){box.innerHTML='<p>Tous les messages sont envoyés 🎉</p>';return;}
 box.innerHTML=`<div class="vis">${visHtml(n)}</div><div><div class="lab">Prochain message · ${esc(fdate(n.d))} · ${esc(TO[n.to==='T'?'T':'P'])}</div><h2>${esc(n.title)}</h2><p>${esc(txt(n).split('\n').filter(Boolean).slice(0,3).join(' · ').slice(0,180))}…</p><div class="acts"><a class="btn wa" href="${wa(outTxt(n))}" target="_blank" rel="noopener">Envoyer sur WhatsApp</a><a class="btn" href="${sms(outTxt(n))}" style="background:#fff;color:${ink}">💬 SMS</a><button class="btn" data-open="${n.id}" style="background:#fff;color:${ink}">Relire / Modifier</button></div></div>`;}
 
 function renderBar(){const CN={collecte:'Collectes',vie:'Vie de l’école',conseil:'Conseils et élections',orga:'Organisation',info:'Infos pratiques'};
-const F=[['avenir','À venir'],['all','Tous'],['toP','👪 Parents'],['toT','🤝 Équipe PELB'],...Object.entries(CN),...Object.entries(S.cats||{}).map(([k,v])=>[k,v.name]),['sent','Envoyés']];
+const F=[['avenir','À venir'],['all','Tous'],['toP','👪 Parents'],['toT','🤝 Équipe PELB'],['fam','👪 Visible par les familles'],...Object.entries(CN),...Object.entries(S.cats||{}).map(([k,v])=>[k,v.name]),['sent','Envoyés']];
 const NB=k=>{const f0=filter;filter=k;const n=evs().filter(visible).length;filter=f0;return n;};
 let h=F.map(([k,l])=>`<button class="chip" data-f="${esc(k)}" aria-pressed="${filter===k}">${esc(l)} (${NB(k)})</button>`).join('');
 h+=addingCat?`<span class="catform"><input id="catname" maxlength="24" placeholder="Nom de la catégorie" aria-label="Nom de la nouvelle catégorie"><span class="sw">${PAL.map((p,i)=>`<button class="swb${i===newCol?' on':''}" data-col="${i}" style="background:${p[0]};border-color:${p[1]}" aria-label="Couleur ${i+1}"></button>`).join('')}</span><button class="btn pri" data-cat="ok">Ajouter</button><button class="btn" data-cat="cancel">Annuler</button></span>`:`<button class="chip add" data-cat="new">+ Catégorie</button>`;
