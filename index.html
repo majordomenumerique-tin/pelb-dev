@@ -203,7 +203,7 @@ html{scroll-padding-top:72px}
 @media(max-width:760px){.bgrid{grid-template-columns:1fr}}
 input.auto{background:#eef6ee!important;color:#1d5b2a;font-weight:700}
 </style><meta name="robots" content="noindex,nofollow">
-<meta name="version" content="2026-11-30 01:00">
+<meta name="version" content="2026-11-30 01:10">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#1a2f6e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -257,9 +257,9 @@ input.auto{background:#eef6ee!important;color:#1d5b2a;font-weight:700}
 </div>
 <div id="orgview" hidden></div>
 <div class="toast" id="toast" role="status"></div>
-<script src="conf.js?v=1795996852"></script>
+<script src="conf.js?v=1795997403"></script>
 <script>window.ACCES={titre:"PELB",sous:"Parents d’élèves de l’école Louise de Bettignies · Parmain",logo:(document.querySelector(".brand img")||{}).src||"",lire:["L:","C:","V:","O:","P:"],infos:"infos/",voirInfos:"infos/",sync:["pelb-msg-v1","pelb-jalons-v1"],barre:".navin",avant:function(d){var C={},V={};Object.keys(d).forEach(function(k){var m=/^O:([A-Z]{2,6})\/(.+)$/.exec(k);if(m)(C[m[1]]=C[m[1]]||[]).push(d[k]);m=/^V:([A-Z]{2,6})\//.exec(k);if(m)V[m[1]]=1});window.PELB_CMD=C;window.PELB_VCODES=V;var P={};Object.keys(d).forEach(function(k){if(k.indexOf("P:")===0)P[k]=JSON.stringify(d[k])});window.PELB_PUB=P},avantDe:".navin a.chip[href$=frise]"};</script>
-<script src="acces.js?v=1795996852"></script>
+<script src="acces.js?v=1795997403"></script>
 <script type="text/plain" data-app>
 const SITE=location.href.replace(/[#?].*$/,"").replace(/[^\/]*$/,"");
 /* === Bons de commande en ligne et fichiers de suivi (kit « Bon de commande ») ===
@@ -1060,8 +1060,22 @@ function metaForm(e){return `<div class="meta-form" data-meta="${e.id}">
 <label>Affiche : ligne 1<input data-m="l1" value="${esc(e.l1)}" maxlength="22"></label>
 <label>Affiche : ligne 2<input data-m="l2" value="${esc(e.l2)}" maxlength="24"></label>
 <label class="w2">Affiche : date ou mention<input data-m="when" value="${esc(e.when)}" maxlength="38"></label></div>
-<div class="acts"><button class="btn pri" data-act="meta-close">Fermer</button><button class="btn del" data-act="delete">Supprimer l’événement</button>${!e.u&&S.meta[e.id]?'<button class="btn" data-act="meta-reset">Infos d’origine</button>':''}</div></div>`;}
+<div class="acts"><button class="btn pri" data-act="meta-close">Fermer</button><button class="btn" data-act="dup">📄 Dupliquer l’événement</button><button class="btn del" data-act="delete">Supprimer l’événement</button>${!e.u&&S.meta[e.id]?'<button class="btn" data-act="meta-reset">Infos d’origine</button>':''}</div></div>`;}
 function setMeta(e,k,v){if(e.u){const c=S.custom.find(x=>x.id===e.id);if(c)c[k]=v;}else{S.meta[e.id]=Object.assign({},S.meta[e.id]||{},{[k]:v});}save();}
+/* ---- Duplication : même événement un an plus tard, sur le jour ouvré le plus proche (hors week-end et jours fériés) ---- */
+function paques(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=(h+l-7*m+114)%31+1;return new Date(y,mo-1,da);}
+const isoL=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+function feries(y){const P=paques(y),add=n=>isoL(new Date(P.getFullYear(),P.getMonth(),P.getDate()+n));return new Set([y+'-01-01',add(1),y+'-05-01',y+'-05-08',add(39),add(50),y+'-07-14',y+'-08-15',y+'-11-01',y+'-11-11',y+'-12-25']);}
+function ouvre(x){const w=x.getDay();return w!==0&&w!==6&&!feries(x.getFullYear()).has(isoL(x));}
+function anSuivant(d){const [y,m,j]=d.split('-').map(Number);const base=new Date(y+1,m-1,Math.min(j,new Date(y+1,m,0).getDate()));
+ for(let k=0;k<10;k++){for(const s of (k?[-k,k]:[0])){const x=new Date(base.getFullYear(),base.getMonth(),base.getDate()+s);if(ouvre(x))return isoL(x);}}return isoL(base);}
+async function dupliquer(e){const n={id:'u'+Date.now().toString(36),u:1,d:anSuivant(e.d),to:e.to,cat:e.cat,v:e.v,title:e.title||'',l1:e.l1||'',l2:e.l2||'',when:e.when||'',msg:txt(e)};
+ if((S.pubE||{})[e.id]!=null)S.pubE=Object.assign({},S.pubE,{[n.id]:S.pubE[e.id]});
+ S.custom.push(n);save();
+ try{let b=BLOB[e.id];if(!b&&IMG[e.id]){try{b=await idbDo('readonly',st=>st.get(e.id));}catch(_){}}if(b){BLOB[n.id]=b;IMG[n.id]=URL.createObjectURL(b);try{await idbDo('readwrite',st=>st.put(b,n.id));}catch(_){}}}catch(_){}
+ OPEN.meta.delete(e.id);OPEN.meta.add(n.id);if(!visible(n))filter='all';render();
+ const c=document.getElementById('c-'+n.id);if(c)c.scrollIntoView({behavior:'smooth',block:'center'});
+ toast('Copie créée le '+new Date(n.d+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' : pensez à ajuster le texte et l’affiche');}
 function addEvent(beforeId,afterId){const L=evs();let d;const iso=x=>x.toISOString().slice(0,10);
  if(afterId){const i=L.findIndex(x=>x.id===afterId),a=L[i],b=L[i+1];const da=D(a.d),db=b?D(b.d):new Date(da.getTime()+14*864e5);d=iso(new Date((da.getTime()+db.getTime())/2));}
  else if(beforeId){const b=L.find(x=>x.id===beforeId);d=iso(new Date(D(b.d).getTime()-7*864e5));}
@@ -1184,6 +1198,7 @@ else if(a==='reset-img'){resetImg(e);}
 else if(a==='meta'){OPEN.meta.add(e.id);render();const i=document.querySelector('#c-'+e.id+' [data-m=title]');if(i)i.focus();}
 else if(a==='meta-close'){OPEN.meta.delete(e.id);render();document.getElementById('c-'+e.id)?.scrollIntoView({block:'nearest'});toast('Événement enregistré');}
 else if(a==='meta-reset'){delete S.meta[e.id];save();render();toast('Infos d\u2019origine rétablies');}
+else if(a==='dup'){dupliquer(e);}
 else if(a==='delete'){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Confirmer la suppression';setTimeout(()=>{if(b.isConnected){b.dataset.ok='';b.textContent='Supprimer l\u2019événement';}},8000);return;}
  if(e.u){S.custom=S.custom.filter(x=>x.id!==e.id);delete S.txt[e.id];delete S.plan[e.id];delete S.sent[e.id];}else S.del[e.id]=1;OPEN.meta.delete(e.id);save();render();toast('Événement supprimé');}
 else if(a==='gcal'){const w=c.querySelector('input[type=datetime-local]').value;if(!w){ev.preventDefault();toast('Choisissez un jour et une heure');return;}b.href=gcal(e,w);S.plan[e.id]=w;save();setTimeout(render,400);}
