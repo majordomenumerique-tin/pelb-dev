@@ -7,6 +7,7 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 window.KIT_CONFIG = {
   id: "pelb-chocolats",
+  fournisseur: { marque: "Jeff de Bruges", titre: "BON DE COMMANDE NOËL 2026" },
 
   org: {
     nom: "PELB",

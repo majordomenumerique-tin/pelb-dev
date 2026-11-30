@@ -312,20 +312,152 @@
     return new Promise(function (res) { var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); res(); }, 100); });
   }
   function fileBase() { return ("Suivi " + K.titre() + (C.org && C.org.nom ? " " + C.org.nom : "")).replace(/[\\/:*?"<>|]/g, "-"); }
-  function exporter() {
-    var b = $("b-xlsx"); b.disabled = true; b.textContent = "Préparation du fichier…";
-    var fin = function () { b.disabled = false; b.textContent = "Exporter en Excel (.xlsx)"; };
-    loadXLSX().then(function (X) {
-      var wb = X.utils.book_new();
-      [["Commandes", rowsCommandes(), [14, 16, 11, 18, 14, 15, 20, 10, 60, 9, 10, 26, 11, 30]], ["Lignes", rowsLignes(), [14, 18, 20, 10, 44, 9, 14, 12, 11]], ["Récap", rowsRecap(), [44, 26, 12, 14, 14]], ["Tarifs", rowsTarifs(), [20, 40, 60, 10]]].forEach(function (s) {
-        var ws = X.utils.aoa_to_sheet(s[1]); ws["!cols"] = s[2].map(function (w) { return { wch: w }; }); X.utils.book_append_sheet(wb, ws, s[0]);
-      });
-      var buf = X.write(wb, { bookType: "xlsx", type: "array" });
-      return saveFile(fileBase() + ".xlsx", new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
-    }).then(function () { toast("Fichier Excel prêt"); fin(); }, function () {
-      var csv = "﻿" + rowsCommandes().map(function (r) { return r.map(function (c) { c = typeof c === "number" ? String(c).replace(".", ",") : String(c == null ? "" : c); return /[";\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(";"); }).join("\r\n");
-      Promise.resolve(saveFile(fileBase() + ".csv", new Blob([csv], { type: "text/csv" }))).then(function () { toast("Excel indisponible : fichier CSV créé à la place"); }, function () { toast("Export annulé"); }).then(fin);
+  /* ── Exports : Excel mis en forme, bon fournisseur PDF, partage ── */
+  var XD = { F: "Arial", INK: "FF3A3A3A", SOFT: "FF7F7F7F", CREAM: "FFFBF7EF", LINE: "FFE3DCCB", HEAD: "FFEFE6D2" };
+  function libBase() { var s = document.querySelector('script[src*="suivi.js"]'); return new URL("../lib/", s ? s.src : location.href).href; }
+  function loadLib(file, glob) {
+    return new Promise(function (res, rej) {
+      if (window[glob]) return res(window[glob]);
+      var s = document.createElement("script"); s.src = libBase() + file;
+      s.onload = function () { window[glob] ? res(window[glob]) : rej(new Error(file)); }; s.onerror = function () { rej(new Error(file)); };
+      document.head.appendChild(s);
     });
+  }
+  function logoPng() {
+    var u = (window.ACCES && ACCES.logo) || "../logo.png";
+    return fetch(new URL(u, location.href).href).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(function () { return null; });
+  }
+  function dateJour() { return new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }); }
+  function orgNom() { return "PELB – Parents d’élèves de l’école Louise de Bettignies · Parmain"; }
+  function recapData() {
+    var act = all().filter(isActive), G = parArticle(act), Cl = parClasse(act);
+    return { act: act, G: G, Cl: Cl, total: act.reduce(function (t, o) { return t + tot(o); }, 0), nq: G.reduce(function (t, g) { return t + g.q; }, 0), paid: act.filter(isPaid).reduce(function (t, o) { return t + tot(o); }, 0) };
+  }
+  function buildXlsx() {
+    return Promise.all([loadLib("exceljs.min.js", "ExcelJS"), logoPng()]).then(function (r) {
+      var EX = r[0], logo = r[1], R = recapData(), wb = new EX.Workbook(), img = logo ? wb.addImage({ buffer: logo, extension: "png" }) : null;
+      wb.creator = "PELB";
+      var EUR = '#,##0.00 "€"', thin = { style: "thin", color: { argb: XD.LINE } }, BOX = { top: thin, bottom: thin, left: thin, right: thin };
+      function feuille(nom, titre, entetes, lignes, largeurs, formats, totalRow) {
+        var ws = wb.addWorksheet(nom, { views: [{ showGridLines: false, state: "frozen", ySplit: 5 }], pageSetup: { orientation: largeurs.length > 6 ? "landscape" : "portrait", fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
+        ws.getColumn(1).width = 2;
+        largeurs.forEach(function (w, i) { ws.getColumn(i + 2).width = w; });
+        ws.getRow(1).height = 26; ws.getRow(2).height = 16; ws.getRow(3).height = 16;
+        /* logo PELB en haut à droite du tableau, titre à gauche */
+        if (img !== null) { var tw = 0, lastCol = largeurs.length + 1; largeurs.forEach(function (w) { tw += w; }); ws.addImage(img, { tl: { col: Math.max(lastCol - 1 + 1 - Math.min(1, 9 / largeurs[largeurs.length - 1]), 2), row: 0.1 }, ext: { width: 52, height: 52 } }); }
+        var c0 = 2;
+        var t = ws.getCell(1, c0); t.value = titre; t.font = { name: XD.F, size: 16, bold: true, color: { argb: XD.INK } };
+        var s = ws.getCell(2, c0); s.value = orgNom(); s.font = { name: XD.F, size: 10, color: { argb: XD.SOFT } };
+        var d = ws.getCell(3, c0); d.value = K.titre() + " · export du " + dateJour(); d.font = { name: XD.F, size: 10, italic: true, color: { argb: XD.SOFT } };
+        var hr = ws.getRow(5); hr.height = 22;
+        entetes.forEach(function (h, i) { var c = hr.getCell(i + 2); c.value = h; c.font = { name: XD.F, size: 10, bold: true, color: { argb: XD.INK } }; c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: XD.HEAD } }; c.border = BOX; c.alignment = { vertical: "middle", horizontal: formats[i] ? "right" : "left", wrapText: true }; });
+        lignes.forEach(function (L, j) {
+          var row = ws.getRow(6 + j);
+          L.forEach(function (v, i) { var c = row.getCell(i + 2); c.value = v; c.font = { name: XD.F, size: 10, color: { argb: XD.INK } }; c.border = BOX; c.alignment = { vertical: "middle", horizontal: formats[i] ? "right" : "left", wrapText: i === 0 || String(v || "").length > 40 }; if (formats[i] && formats[i] !== "n") c.numFmt = formats[i]; if (j % 2) c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: XD.CREAM } }; });
+        });
+        if (totalRow) {
+          var tr = ws.getRow(6 + lignes.length); tr.height = 20;
+          totalRow.forEach(function (v, i) { var c = tr.getCell(i + 2); c.value = v; c.font = { name: XD.F, size: 11, bold: true, color: { argb: XD.INK } }; c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: XD.HEAD } }; c.border = { top: { style: "medium", color: { argb: XD.INK } }, bottom: thin, left: thin, right: thin }; c.alignment = { vertical: "middle", horizontal: formats[i] ? "right" : "left" }; if (formats[i] && formats[i] !== "n") c.numFmt = formats[i]; });
+        }
+        ws.autoFilter = { from: { row: 5, column: 2 }, to: { row: 5, column: 1 + entetes.length } };
+        return ws;
+      }
+      var prix = {}; K.articles.forEach(function (a) { prix[a.n] = a.p; });
+      feuille("Bon fournisseur", "À commander au fournisseur", ["Article", "Prix unitaire", "Quantité", "Montant"],
+        R.G.map(function (g) { return [g.n, prix[g.n] != null ? prix[g.n] / 100 : null, g.q, g.amt / 100]; }), [46, 14, 11, 14], [0, EUR, "n", EUR],
+        ["Total (" + R.act.length + " commandes)", null, R.nq, R.total / 100]);
+      feuille("Par classe", "Commandes par " + LCL, [LAB.classe, "Commandes", cap(UNITES), "Total", "Encaissé", "Reste à encaisser"],
+        R.Cl.map(function (c) { return [c.c, c.n, c.u, c.tot / 100, c.paid / 100, (c.tot - c.paid) / 100]; }), [22, 13, 12, 14, 14, 18], [0, "n", "n", EUR, EUR, EUR],
+        ["Total", R.act.length, R.Cl.reduce(function (t, c) { return t + c.u; }, 0), R.total / 100, R.paid / 100, (R.total - R.paid) / 100]);
+      var RC = rowsCommandes(); RC.shift();
+      feuille("Commandes", "Détail des commandes", ["N°", "Date", "Origine", "Nom", "Prénom", "Téléphone", LAB.eleve, LAB.classe, "Détail", cap(UNITES), "Total", "Paiement", "Statut", "Remarque"],
+        RC, [13, 15, 11, 18, 13, 15, 24, 11, 48, 9, 11, 22, 10, 36], [0, 0, 0, 0, 0, 0, 0, 0, 0, "n", EUR, 0, 0, 0]);
+      var RL = rowsLignes(); RL.shift();
+      feuille("Lignes", "Une ligne par article commandé", ["N°", "Nom", LAB.eleve, LAB.classe, "Article", "Quantité", "Prix unitaire", "Montant", "Statut"],
+        RL, [13, 18, 24, 11, 40, 10, 13, 12, 11], [0, 0, 0, 0, 0, "n", EUR, EUR, 0]);
+      return wb.xlsx.writeBuffer();
+    }).then(function (buf) { return new File([buf], fileBase() + ".xlsx", { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }); });
+  }
+  function buildPdf() {
+    return Promise.all([loadLib("pdf-lib.min.js", "PDFLib"), logoPng()]).then(function (r) {
+      var P = r[0], logo = r[1], R = recapData(), q = {}, m = {};
+      R.G.forEach(function (g) { q[g.n] = g.q; m[g.n] = g.amt; });
+      return P.PDFDocument.create().then(function (doc) {
+        return Promise.all([doc.embedFont(P.StandardFonts.Helvetica), doc.embedFont(P.StandardFonts.HelveticaBold), doc.embedFont(P.StandardFonts.TimesRomanBold), logo ? doc.embedPng(logo).catch(function () { return null; }) : null]).then(function (f) {
+          var H = f[0], HB = f[1], TB = f[2], LG = f[3], pg = doc.addPage([595.28, 841.89]), W = 595.28;
+          var ink = P.rgb(0.16, 0.12, 0.1), mute = P.rgb(0.45, 0.42, 0.4), gold = P.rgb(0.72, 0.53, 0.32), line = P.rgb(0.35, 0.32, 0.3);
+          var clean = function (s) { return String(s == null ? "" : s).replace(/[‘’]/g, "'").replace(/[^\x20-\x7E -ÿ€–—×Œœ…]/g, ""); };
+          var txt = function (s, x, y, o) { o = o || {}; var fo = o.f || H, sz = o.s || 9; s = clean(s); var w = fo.widthOfTextAtSize(s, sz); pg.drawText(s, { x: o.al === "r" ? x - w : o.al === "c" ? x - w / 2 : x, y: y, size: sz, font: fo, color: o.c || ink }); };
+          var eur = function (c) { return (c / 100).toFixed(2).replace(".", ",") + " €"; };
+          var V0 = C.fournisseur || {}, titre = V0.titre || ("BON DE COMMANDE – " + K.titre()).toUpperCase(), marque = V0.marque || "";
+          var hs = titre.split("").join(" ");
+          txt(hs, W / 2, 800, { f: HB, s: 9, al: "c" });
+          if (marque) txt(marque, W / 2, 772, { f: TB, s: 26, al: "c" });
+          [[60, 806], [W - 70, 790], [110, 776], [W - 120, 812]].forEach(function (p) { pg.drawText("*", { x: p[0], y: p[1], size: 14, font: HB, color: gold }); });
+          if (LG) { var d = LG.scale(46 / LG.height); pg.drawImage(LG, { x: W - 40 - d.width, y: 758, width: d.width, height: d.height }); }
+          pg.drawRectangle({ x: 40, y: 682, width: W - 80, height: 66, borderColor: line, borderWidth: 0.8 });
+          txt("Commande groupée passée par : " + orgNom(), 50, 732, { f: HB, s: 9.5 });
+          txt("Récapitulatif de " + R.act.length + " commande" + (R.act.length > 1 ? "s" : "") + " (" + R.nq + " " + UNITES + ", commandes annulées exclues)", 50, 716, { s: 9 });
+          txt("Vente : " + K.titre() + "   ·   édité le " + dateJour(), 50, 700, { s: 9, c: mute });
+          txt("Encaissé : " + eur(R.paid) + "   ·   reste à encaisser : " + eur(R.total - R.paid), 50, 688, { s: 8.5, c: mute });
+          var A = K.articles, half = Math.ceil(A.length / 2), cols = [A.slice(0, half), A.slice(half)], top = 668, rh = Math.min(36, (top - 120) / half), st = [0, 0];
+          cols.forEach(function (L, k) {
+            var x0 = 40 + k * ((W - 80) / 2 + 4), cw = (W - 80) / 2 - 4, qx = x0 + cw - 82, tx = x0 + cw - 52;
+            txt("Qté", qx + 15, top + 4, { f: HB, s: 7.5, al: "c" }); txt("Total TTC", tx + 26, top + 4, { f: HB, s: 7.5, al: "c" });
+            L.forEach(function (a, i) {
+              var y = top - (i + 1) * rh, qq = q[a.n] || 0, mm = m[a.n] || 0; st[k] += mm;
+              pg.drawRectangle({ x: x0, y: y, width: cw - 86, height: rh - 3, borderColor: line, borderWidth: 0.6 });
+              pg.drawRectangle({ x: qx, y: y, width: 30, height: rh - 3, borderColor: line, borderWidth: 0.6, color: qq ? P.rgb(0.99, 0.96, 0.9) : undefined });
+              pg.drawRectangle({ x: tx, y: y, width: 52, height: rh - 3, borderColor: line, borderWidth: 0.6, color: qq ? P.rgb(0.99, 0.96, 0.9) : undefined });
+              var nm = clean(a.n), sz = 9; while (HB.widthOfTextAtSize(nm, sz) > cw - 96 && sz > 6.5) sz -= 0.25;
+              txt(nm, x0 + cw - 92, y + rh - 13, { f: HB, s: sz, al: "r" });
+              if (a.d) { var dd = clean(a.d), s2 = 6.8; while (H.widthOfTextAtSize(dd, s2) > cw - 96 && s2 > 5) s2 -= 0.2; txt(dd, x0 + cw - 92, y + rh - 22, { s: s2, c: mute, al: "r" }); }
+              txt(eur(a.p), x0 + cw - 92, y + 4, { f: HB, s: 8, al: "r" });
+              if (qq) { txt(String(qq), qx + 15, y + rh / 2 - 5, { f: HB, s: 11, al: "c" }); txt(eur(mm), tx + 48, y + rh / 2 - 4, { f: HB, s: 8.5, al: "r" }); }
+            });
+          });
+          var yb = top - half * rh - 28, hw = (W - 80) / 2 - 4;
+          [0, 1].forEach(function (k) {
+            var x0 = 40 + k * (hw + 8);
+            pg.drawRectangle({ x: x0, y: yb, width: hw - 58, height: 22, borderColor: line, borderWidth: 0.8 });
+            pg.drawRectangle({ x: x0 + hw - 54, y: yb, width: 54, height: 22, borderColor: line, borderWidth: 0.8 });
+            txt("SOUS-TOTAL " + (k + 1), x0 + hw - 66, yb + 7, { f: HB, s: 9.5, al: "r" }); txt(eur(st[k]), x0 + hw - 4, yb + 7, { f: HB, s: 9, al: "r" });
+          });
+          var yt = yb - 30;
+          pg.drawRectangle({ x: 40, y: yt, width: W - 80 - 62, height: 24, borderColor: line, borderWidth: 1 });
+          pg.drawRectangle({ x: W - 40 - 58, y: yt, width: 58, height: 24, borderColor: line, borderWidth: 1.2, color: P.rgb(0.99, 0.96, 0.9) });
+          txt("MONTANT TOTAL DE LA COMMANDE (SOUS-TOTAL 1 + SOUS-TOTAL 2)", 50, yt + 8, { f: HB, s: 10 });
+          txt(eur(R.total), W - 44, yt + 8, { f: HB, s: 10, al: "r" });
+          txt("Document généré par l'outil PELB à partir des " + R.act.length + " commandes enregistrées. Prix de vente TTC.", W / 2, 30, { s: 7, c: mute, al: "c" });
+          return doc.save();
+        });
+      });
+    }).then(function (b) { return new File([b], ("Bon fournisseur " + K.titre()).replace(/[\\/:*?"<>|]/g, "-") + ".pdf", { type: "application/pdf" }); });
+  }
+  function avecBouton(id, label, fn) {
+    var b = $(id); b.disabled = true; b.textContent = "Préparation…";
+    return fn().then(function (x) { b.disabled = false; b.textContent = label; return x; }, function (e) { b.disabled = false; b.textContent = label; toast("Échec de la préparation du fichier"); throw e; });
+  }
+  function exporter() { avecBouton("b-xlsx", "Exporter en Excel (.xlsx)", buildXlsx).then(function (f) { return saveFile(f.name, f); }).then(function () { toast("Fichier Excel prêt"); }, function () {}); }
+  function exporterPdf() { avecBouton("b-pdf", "Bon fournisseur (PDF)", buildPdf).then(function (f) { return saveFile(f.name, f); }).then(function () { toast("Bon de commande PDF prêt"); }, function () {}); }
+  function texteRecap() {
+    var R = recapData();
+    return "🍫 " + K.titre() + " – récapitulatif des commandes\n" + R.act.length + " commandes · " + R.nq + " " + UNITES + " · " + K.eur(R.total) + " (encaissé : " + K.eur(R.paid) + ")\n\nÀ commander au fournisseur :\n" +
+      R.G.map(function (g) { return "🔹 " + g.q + " × " + g.n + " — " + K.eur(g.amt); }).join("\n") + "\n\nPar " + LCL + " :\n" + R.Cl.map(function (c) { return "• " + c.c + " : " + c.n + " cde" + (c.n > 1 ? "s" : "") + ", " + K.eur(c.tot); }).join("\n");
+  }
+  function partager(canal) {
+    var label = $("b-share").textContent;
+    avecBouton("b-share", label, function () { return Promise.all([buildXlsx(), buildPdf()]); }).then(function (F) {
+      var t = texteRecap(), titre = K.titre() + " – récapitulatif";
+      if (navigator.canShare && navigator.canShare({ files: F })) {
+        return navigator.share({ files: F, title: titre, text: t }).then(function () { toast("Partagé"); }, function (e) { if (!e || e.name !== "AbortError") toast("Partage impossible"); });
+      }
+      return F.reduce(function (p, f) { return p.then(function () { return saveFile(f.name, f); }); }, Promise.resolve()).then(function () {
+        var u = canal === "wa" ? "https://wa.me/?text=" + encodeURIComponent(t) : canal === "sms" ? "sms:?&body=" + encodeURIComponent(t) : "mailto:?subject=" + encodeURIComponent(titre) + "&body=" + encodeURIComponent(t);
+        window.open(u, canal === "wa" ? "_blank" : "_self");
+        toast("Fichiers Excel et PDF téléchargés : joignez-les au message");
+      });
+    }, function () {});
   }
   function copierTableau() {
     var tsv = rowsCommandes().map(function (r) { return r.map(function (c) { return typeof c === "number" ? String(c).replace(".", ",") : String(c == null ? "" : c).replace(/[\t\n]/g, " "); }).join("\t"); }).join("\n");
@@ -386,6 +518,9 @@
       }
     });
     $("b-xlsx").addEventListener("click", exporter);
+    $("b-pdf").addEventListener("click", exporterPdf);
+    $("b-share").addEventListener("click", function () { var m = $("k-sharem"); m.hidden = !m.hidden; });
+    [].forEach.call(document.querySelectorAll("[data-share]"), function (b) { b.addEventListener("click", function () { $("k-sharem").hidden = true; partager(b.dataset.share); }); });
     $("b-tsv").addEventListener("click", copierTableau);
     $("b-wipe").addEventListener("click", function () {
       var b = $("b-wipe"), n = Object.keys(S.orders).length;
