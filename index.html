@@ -203,7 +203,7 @@ html{scroll-padding-top:72px}
 @media(max-width:760px){.bgrid{grid-template-columns:1fr}}
 input.auto{background:#eef6ee!important;color:#1d5b2a;font-weight:700}
 </style><meta name="robots" content="noindex,nofollow">
-<meta name="version" content="2026-11-30 01:10">
+<meta name="version" content="2026-11-30 01:20">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#1a2f6e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -257,9 +257,9 @@ input.auto{background:#eef6ee!important;color:#1d5b2a;font-weight:700}
 </div>
 <div id="orgview" hidden></div>
 <div class="toast" id="toast" role="status"></div>
-<script src="conf.js?v=1795997403"></script>
+<script src="conf.js?v=1795998052"></script>
 <script>window.ACCES={titre:"PELB",sous:"Parents d’élèves de l’école Louise de Bettignies · Parmain",logo:(document.querySelector(".brand img")||{}).src||"",lire:["L:","C:","V:","O:","P:"],infos:"infos/",voirInfos:"infos/",sync:["pelb-msg-v1","pelb-jalons-v1"],barre:".navin",avant:function(d){var C={},V={};Object.keys(d).forEach(function(k){var m=/^O:([A-Z]{2,6})\/(.+)$/.exec(k);if(m)(C[m[1]]=C[m[1]]||[]).push(d[k]);m=/^V:([A-Z]{2,6})\//.exec(k);if(m)V[m[1]]=1});window.PELB_CMD=C;window.PELB_VCODES=V;var P={};Object.keys(d).forEach(function(k){if(k.indexOf("P:")===0)P[k]=JSON.stringify(d[k])});window.PELB_PUB=P},avantDe:".navin a.chip[href$=frise]"};</script>
-<script src="acces.js?v=1795997403"></script>
+<script src="acces.js?v=1795998052"></script>
 <script type="text/plain" data-app>
 const SITE=location.href.replace(/[#?].*$/,"").replace(/[^\/]*$/,"");
 /* === Bons de commande en ligne et fichiers de suivi (kit « Bon de commande ») ===
@@ -1181,7 +1181,7 @@ const cb=ev.target.closest('[data-cat]');if(cb){const a=cb.dataset.cat;
 const b=ev.target.closest('[data-f]');if(!b)return;filter=b.dataset.f;render();const L=document.getElementById('list');if(L){const r=L.getBoundingClientRect();if(r.top>window.innerHeight*0.6||r.bottom<130)L.scrollIntoView({block:'start'});}});
 document.getElementById('bar').addEventListener('keydown',ev=>{if(ev.target.id==='catname'&&ev.key==='Enter'){ev.preventDefault();document.querySelector('[data-cat=ok]').click();}if(ev.target.id==='catname'&&ev.key==='Escape'){addingCat=false;renderBar();}});
 const list=document.getElementById('list');
-list.addEventListener('input',ev=>{if(ev.target.dataset.act!=='edit')return;const c=ev.target.closest('.card'),id=c.dataset.id;S.txt[id]=ev.target.value;save();const e0=evs().find(x=>x.id===id),o0=e0?outTxt(e0,ev.target.value):ev.target.value;c.querySelector('[data-act=wa]').href=wa(o0);const sl=c.querySelector('[data-act=sms]');if(sl)sl.href=sms(o0);
+list.addEventListener('input',ev=>{if(ev.target.dataset.act!=='edit')return;const c=ev.target.closest('.card'),id=c.dataset.id;S.txt[id]=ev.target.value;save();{const ac=ev.target.closest('.editor')&&ev.target.closest('.editor').querySelector('.acts');if(ac&&!ac.querySelector('[data-act=reset]')){const r=document.createElement('button');r.className='btn';r.dataset.act='reset';r.textContent='Texte d’origine';ac.appendChild(r);}}const e0=evs().find(x=>x.id===id),o0=e0?outTxt(e0,ev.target.value):ev.target.value;c.querySelector('[data-act=wa]').href=wa(o0);const sl=c.querySelector('[data-act=sms]');if(sl)sl.href=sms(o0);
 const n=todo(ev.target.value);let d=c.querySelector('.todo');if(n){if(!d){d=document.createElement('div');d.className='todo';ev.target.closest('.editor').after(d);}d.textContent=`${n} passage${n>1?'s':''} « [à compléter] » à remplir avant l'envoi`;}else if(d)d.remove();});
 list.addEventListener('click',async ev=>{const ad=ev.target.closest('.addev');if(ad){addEvent(ad.dataset.before,ad.dataset.after);return;}const rs=ev.target.closest('[data-restore]');if(rs){S.del={};save();render();toast('Événements rétablis');return;}const b=ev.target.closest('[data-act]');if(!b)return;const c=b.closest('.card'),e=evs().find(x=>x.id===c.dataset.id),a=b.dataset.act;
 if(a==='copy'){ev.preventDefault();try{await navigator.clipboard.writeText(outTxt(e));toast('Message copié');}catch(_){OPEN.edit.add(e.id);render();const ta=document.querySelector('#c-'+e.id+' textarea');if(ta){ta.focus();ta.select();}toast('Sélectionné : copiez avec le menu');}}
