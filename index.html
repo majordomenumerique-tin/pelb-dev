@@ -87,7 +87,7 @@ textarea:focus,button:focus-visible,a:focus-visible,input:focus-visible{outline:
 .lnk{background:none;border:0;color:#b4232f;font:700 14px Nunito,sans-serif;text-decoration:underline;cursor:pointer;padding:0}
 .card{align-items:start}
 .vcol{display:flex;flex-direction:column;gap:8px}
-.pubat{margin-top:12px;padding-top:10px;border-top:1px dashed #d8deee}.pubat label{display:block;font-weight:800;margin-bottom:4px}.pubat .btn{margin:6px 0 0}.pubev{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:6px;padding:5px 6px;border:1px solid #d8deee;border-radius:8px;font-size:12px;font-weight:700;color:#56617d;cursor:pointer;background:#fff}.pubev.on{background:#e3f6ea;border-color:#9fd8b4;color:#11592c}.pubev input{margin:0;accent-color:#1fa855}.vbtns{display:grid;grid-template-columns:1fr 1fr;gap:6px}.vbtns .wide{grid-column:1/-1}.vbtns .sbtn svg{width:15px;height:15px}.pubtog{display:inline-flex;align-items:center;gap:5px;font-weight:700;cursor:pointer}
+.pubat{margin-top:12px;padding-top:10px;border-top:1px dashed #d8deee}.pubat label{display:block;font-weight:800;margin-bottom:4px}.pubat .btn{margin:6px 0 0}.pubst{margin-top:5px;font-size:11.5px;font-weight:700;line-height:1.35;text-align:center;padding:4px 6px;border-radius:8px}.pubst.ko{background:#fdecec;color:#a31d1d}.pubst.prog{background:#eef2ff;color:#2b3f8f}.pubst.ok{color:#11592c}.pubev{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:6px;padding:5px 6px;border:1px solid #d8deee;border-radius:8px;font-size:12px;font-weight:700;color:#56617d;cursor:pointer;background:#fff}.pubev.on{background:#e3f6ea;border-color:#9fd8b4;color:#11592c}.pubev input{margin:0;accent-color:#1fa855}.vbtns{display:grid;grid-template-columns:1fr 1fr;gap:6px}.vbtns .wide{grid-column:1/-1}.vbtns .sbtn svg{width:15px;height:15px}.pubtog{display:inline-flex;align-items:center;gap:5px;font-weight:700;cursor:pointer}
 .cbody{display:flex;flex-direction:column;gap:10px;min-width:0}
 .chead{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}.chead h3{margin:6px 0 0}
 .ibtn{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--mut);display:grid;place-items:center;cursor:pointer}.ibtn:hover{color:var(--blue);border-color:var(--blue)}
@@ -203,7 +203,7 @@ html{scroll-padding-top:72px}
 @media(max-width:760px){.bgrid{grid-template-columns:1fr}}
 input.auto{background:#eef6ee!important;color:#1d5b2a;font-weight:700}
 </style><meta name="robots" content="noindex,nofollow">
-<meta name="version" content="2026-11-30 00:35">
+<meta name="version" content="2026-11-30 01:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#1a2f6e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -257,9 +257,9 @@ input.auto{background:#eef6ee!important;color:#1d5b2a;font-weight:700}
 </div>
 <div id="orgview" hidden></div>
 <div class="toast" id="toast" role="status"></div>
-<script src="conf.js?v=1795995349"></script>
+<script src="conf.js?v=1795996852"></script>
 <script>window.ACCES={titre:"PELB",sous:"Parents d’élèves de l’école Louise de Bettignies · Parmain",logo:(document.querySelector(".brand img")||{}).src||"",lire:["L:","C:","V:","O:","P:"],infos:"infos/",voirInfos:"infos/",sync:["pelb-msg-v1","pelb-jalons-v1"],barre:".navin",avant:function(d){var C={},V={};Object.keys(d).forEach(function(k){var m=/^O:([A-Z]{2,6})\/(.+)$/.exec(k);if(m)(C[m[1]]=C[m[1]]||[]).push(d[k]);m=/^V:([A-Z]{2,6})\//.exec(k);if(m)V[m[1]]=1});window.PELB_CMD=C;window.PELB_VCODES=V;var P={};Object.keys(d).forEach(function(k){if(k.indexOf("P:")===0)P[k]=JSON.stringify(d[k])});window.PELB_PUB=P},avantDe:".navin a.chip[href$=frise]"};</script>
-<script src="acces.js?v=1795995349"></script>
+<script src="acces.js?v=1795996852"></script>
 <script type="text/plain" data-app>
 const SITE=location.href.replace(/[#?].*$/,"").replace(/[^\/]*$/,"");
 /* === Bons de commande en ligne et fichiers de suivi (kit « Bon de commande ») ===
@@ -1076,7 +1076,7 @@ function card(e){const t=txt(e),n=todo(t),p=S.plan[e.id],oe=OPEN.edit.has(e.id),
 return `<article class="card${S.sent[e.id]?' sent':''}" id="c-${e.id}" data-id="${e.id}">
 <div class="vcol"><div class="vis">${visHtml(e)}${IMG[e.id]?'<span class="own">Votre visuel</span>':''}</div>
 <div class="vbtns"><label class="sbtn">${ic('img')}<span>Changer</span><input type="file" accept="image/*" data-act="upload" class="vh"></label><button class="sbtn" data-act="png">${ic('dl')}<span>Télécharger</span></button>${IMG[e.id]?`<button class="sbtn wide" data-act="reset-img">${ic('undo')}<span>Visuel d’origine</span></button>`:''}</div>
-<label class="pubev${famVis(e)?' on':''}"><input type="checkbox" data-pubev="${esc(e.id)}"${famVis(e)?' checked':''}${document.body.classList.contains('ro')?' disabled':''}> 👪 Visible par les familles</label></div>
+<label class="pubev${famVis(e)?' on':''}"><input type="checkbox" data-pubev="${esc(e.id)}"${famVis(e)?' checked':''}${document.body.classList.contains('ro')?' disabled':''}> 👪 Visible par les familles</label>${pubEtat(e)}</div>
 <div class="cbody"><div class="chead"><div><div class="meta"><b>${esc(fdate(e.d))}</b>${toHtml(e.to)}${tagHtml(e.cat)}${S.sent[e.id]?'<span class="planned">✓ Envoyé</span>':''}${p?`<span class="planned">⏰ Programmé ${esc(new Date(p).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</span>`:''}</div>
 <h3>${esc(e.title)}${e.u?' <span class="tag t-orga">Ajouté</span>':''}</h3></div>
 ${om?'':`<button class="ibtn" data-act="meta" aria-label="Modifier l’événement" title="Modifier l’événement">${ic('pen')}</button>`}</div>
@@ -1131,6 +1131,12 @@ const pubCat=k=>{const m=S.pub||{};return k in m?!!m[k]:(k in PUB_DEF?PUB_DEF[k]
 const famVis=e=>{const m=S.pubE||{};return e.id in m?!!m[e.id]:(e.to!=='T'&&pubCat(e.cat));};
 /* Publié pour les familles : case cochée et texte complet ; s'affiche « À venir » avant sa date. Jour/heure de visibilité réglable dans « Programmer ». */
 const pubEv=e=>famVis(e)&&!/\[à compléter/i.test(txt(e));
+/* Ligne d'état sous la case : date programmée, ou raison pour laquelle les familles ne le voient pas. */
+function pubEtat(e){if(!famVis(e))return '';const at=(S.pubAt||{})[e.id],n=(txt(e).match(/\[à compléter[^\]]*\]/gi)||[]).length;
+ const f=v=>new Date(v).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+ if(n)return `<div class="pubst ko">⚠️ Pas encore visible : ${n} « [à compléter] » à remplir${at?` · programmé le ${esc(f(at))}`:''}</div>`;
+ if(at&&new Date(at)>new Date())return `<div class="pubst prog">⏰ Visible à partir du ${esc(f(at))}</div>`;
+ return `<div class="pubst ok">✓ Visible par les familles${at?` depuis le ${esc(f(at))}`:''}</div>`;}
 document.addEventListener('change',ev=>{const c=ev.target.closest&&ev.target.closest('[data-pubat]');if(!c)return;const m=Object.assign({},S.pubAt||{});if(c.value)m[c.dataset.pubat]=c.value;else delete m[c.dataset.pubat];S.pubAt=m;save();render();toast(c.value?'Visible par les familles à partir du '+new Date(c.value).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'Visible par les familles dès maintenant');});
 document.addEventListener('change',ev=>{const c=ev.target.closest&&ev.target.closest('[data-pubev]');if(!c)return;S.pubE=Object.assign({},S.pubE||{},{[c.dataset.pubev]:c.checked});save();render();toast(c.checked?'Visible sur la page des familles':'Caché aux familles');});
 document.addEventListener('change',ev=>{const c=ev.target.closest&&ev.target.closest('[data-pub]');if(!c)return;S.pub=Object.assign({},S.pub||{},{[c.dataset.pub]:c.checked});save();render();toast(c.checked?'Catégorie visible sur la page des familles':'Catégorie cachée aux familles');});
