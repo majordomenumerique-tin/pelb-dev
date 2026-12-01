@@ -256,8 +256,11 @@
     v.innerHTML = '<div class="k-vue-h">📎 ' + esc(nom || "Bon reçu") + "</div>" + (/^image\//.test(type) ? '<img alt="Bon de commande reçu" src="' + url + '">' : '<iframe title="Bon de commande reçu" src="' + url + '"></iframe>');
     v.hidden = false; $("p-saisie").classList.add("avec-bon");
   }
-  function bonReset(pj) {
+  function bonReset(pj, garderFile) {
     BON = null; $("s-bon").value = ""; $("s-bonz").hidden = !bonApi();
+    if (!garderFile) FILEQ = [];
+    $("s-ia").hidden = true; iaInfo("");
+    if (bonApi() && IA === null) { IA = false; window.PELB_API("bonIAEtat", []).then(function (r) { IA = !!(r && r.actif); if (BON) $("s-ia").hidden = !IA; }, function () {}); }
     $("s-bon-x").hidden = true; $("s-bon-nom").textContent = pj && pj.id ? "Bon déjà joint : " + (pj.nom || "") + " (choisir un fichier pour le remplacer)" : "";
     vueBon("");
     if (pj && pj.id && bonApi()) lireBon(pj).then(function (u) { if ($("p-saisie").hidden || !u) return; vueBon(u, pj.type, pj.nom); }, function () {});
@@ -276,14 +279,79 @@
       im.src = u;
     });
   }
+  var IA = null, FILEQ = [], FILEN = 0;
+  function iaInfo(h, ton) { var e = $("s-ia-info"); e.innerHTML = h || ""; e.hidden = !h; e.className = "k-ia" + (ton ? " " + ton : ""); }
+  /* Un PDF de plusieurs pages = plusieurs bons : on le découpe page par page et on les propose l'un après l'autre. */
+  function decouper(f) {
+    if (f.type !== "application/pdf") return Promise.resolve([f]);
+    return Promise.all([loadLib("pdf-lib.min.js", "PDFLib"), f.arrayBuffer()]).then(function (r) {
+      var P = r[0];
+      return P.PDFDocument.load(r[1], { ignoreEncryption: true }).then(function (src) {
+        var n = src.getPageCount(); if (n < 2) return [f];
+        var base = f.name.replace(/\.pdf$/i, ""), out = [], chain = Promise.resolve();
+        for (var i = 0; i < n; i++) (function (i) {
+          chain = chain.then(function () { return P.PDFDocument.create(); }).then(function (d) {
+            return d.copyPages(src, [i]).then(function (pp) { d.addPage(pp[0]); return d.save(); });
+          }).then(function (b) { out.push(new File([b], base + " – page " + (i + 1) + ".pdf", { type: "application/pdf" })); });
+        })(i);
+        return chain.then(function () { return out; });
+      });
+    }).catch(function () { return [f]; });
+  }
   function choisirBon(f) {
     if (!f) return;
+    if (f.type === "application/pdf" && !f.__page) {
+      decouper(f).then(function (L) {
+        L.forEach(function (x) { x.__page = true; });
+        FILEN = L.length; FILEQ = L.slice(1); choisirBon(L[0]);
+      });
+      return;
+    }
     if (!/^(application\/pdf|image\/)/.test(f.type)) { $("s-err").textContent = "Format accepté : PDF ou photo."; return; }
     compresser(f).then(function (g) {
       if (g.size > 10 * 1024 * 1024) { $("s-err").textContent = "Fichier trop lourd (10 Mo maximum)."; return; }
       BON = g; $("s-err").textContent = ""; $("s-bon-nom").textContent = g.name + " · " + Math.max(1, Math.round(g.size / 1024)) + " Ko"; $("s-bon-x").hidden = false;
       vueBon(URL.createObjectURL(g), g.type, g.name);
+      var rang = FILEN > 1 ? " · bon " + (FILEN - FILEQ.length) + "/" + FILEN : "";
+      $("s-bon-nom").textContent = g.name + " · " + Math.max(1, Math.round(g.size / 1024)) + " Ko" + rang;
+      $("s-ia").hidden = !IA;
+      if (IA) lireAuto();
     });
+  }
+  function lireAuto() {
+    var f = BON; if (!f) return;
+    var noms = K.articles.map(function (a) { return a.n; }), classes = [].map.call($("s-classe").options, function (o) { return o.value; }).filter(Boolean);
+    $("s-ia").disabled = true; iaInfo("✨ Lecture du bon en cours… (quelques secondes)");
+    b64De(f).then(function (b) { return window.PELB_API("bonLireIA", [b, f.type, noms, classes]); }).then(function (r) {
+      $("s-ia").disabled = false;
+      if (BON !== f) return;
+      var L = (r && r.bons) || [];
+      if (!L.length) { iaInfo("Aucun bon reconnu sur ce fichier : saisissez-le à la main.", "warn"); return; }
+      appliquerBon(L[0], L.length);
+    }, function (e) { $("s-ia").disabled = false; iaInfo("Lecture automatique impossible : " + esc((e && e.message) || "réessayez") + ". Saisissez le bon à la main.", "warn"); });
+  }
+  function choixOption(id, test) { var o = [].find.call($(id).options, function (x) { return x.value && test(x.value); }); if (o) $(id).value = o.value; return !!o; }
+  function appliquerBon(b, nb) {
+    var prix = {}; K.articles.forEach(function (a) { prix[a.n] = a; });
+    var lines = (b.articles || []).filter(function (x) { return prix[x.nom] && x.quantite > 0; }).map(function (x) { var a = prix[x.nom]; return { n: a.n, q: x.quantite, p: a.p, u: a.u || 1 }; });
+    cart.load(lines); picker.draw(); formTotal();
+    $("s-nom").value = b.nom || ""; $("s-prenom").value = b.prenom || ""; $("s-tel").value = b.telephone || ""; $("s-eleve").value = b.eleve || "";
+    var doutes = (b.doutes || []).slice(), cl = String(b.classe || "").toUpperCase().replace(/\s+/g, "");
+    if (cl) {
+      var vis = [].filter.call($("s-classe").options, function (o) { return o.value && (o.value.toUpperCase().replace(/\s+/g, "") === cl || o.value.toUpperCase().split(/[\/ -]+/).indexOf(cl) >= 0); });
+      if (vis.length) { $("s-classe").value = vis[0].value; if (vis.length > 1) doutes.push("classe « " + b.classe + " » : plusieurs classes possibles, vérifiez"); }
+      else doutes.push("classe écrite « " + b.classe + " » introuvable dans la liste");
+    }
+    if (b.paiement === "especes") choixOption("s-pay", function (v) { return /esp/i.test(v); });
+    else if (b.paiement === "cheque") choixOption("s-pay", function (v) { return /ch[eè]que/i.test(v); });
+    var stPaye = STATUTS.filter(function (x) { return /pay/i.test(x); })[0];
+    $("s-st").value = b.paye && stPaye ? stPaye : STATUTS[0];
+    var tot = cart.total(), ecrit = parseFloat(String(b.total_ecrit || "").replace(/[^\d,.]/g, "").replace(",", "."));
+    var notes = ["Lu automatiquement" + (b.paye ? ", « payé » mentionné sur le bon" : "")];
+    if (ecrit && Math.abs(ecrit * 100 - tot) > 1) { notes.push("total écrit " + String(b.total_ecrit).trim() + " ≠ articles " + K.eur(tot)); doutes.push("le total écrit sur le bon (" + b.total_ecrit + ") ne correspond pas aux articles (" + K.eur(tot) + ")"); }
+    if (nb > 1) doutes.push(nb + " bons détectés sur ce fichier : seul le premier est rempli");
+    $("s-note").value = notes.join(" · ");
+    iaInfo("✨ Formulaire rempli depuis le bon : <b>vérifiez chaque champ, puis « Enregistrer »</b>." + (doutes.length ? '<br>⚠️ À vérifier : ' + doutes.map(esc).join(" · ") : ""), doutes.length ? "warn" : "ok");
   }
   function b64De(blob) { return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(String(r.result).split(",")[1] || ""); }; r.onerror = rej; r.readAsDataURL(blob); }); }
   function envoyerBon(ref, f) {
@@ -328,8 +396,9 @@
       }, function (e) { toast("Commande enregistrée, mais le bon n’a pas pu être joint : " + ((e && e.message) || "réessayez avec « Modifier »")); });
     });
     if (old) { $("p-saisie").hidden = true; S.editRef = null; vueBon(""); var c = document.querySelector('[data-ref="' + o.ref + '"]'); if (c) c.scrollIntoView({ block: "center" }); return; }
-    $("s-nom").value = ""; $("s-prenom").value = ""; $("s-tel").value = ""; $("s-eleve").value = ""; $("s-note").value = ""; $("s-err").textContent = ""; bonReset(null);
+    $("s-nom").value = ""; $("s-prenom").value = ""; $("s-tel").value = ""; $("s-eleve").value = ""; $("s-note").value = ""; $("s-err").textContent = ""; bonReset(null, true);
     cart.clear(); picker.draw(); formTotal();
+    if (FILEQ.length) { var nx = FILEQ.shift(); choisirBon(nx); toast("Bon suivant : " + (FILEN - FILEQ.length) + "/" + FILEN); }
     $("p-saisie").scrollIntoView({ block: "start" });
   }
 
@@ -580,7 +649,8 @@
     $("b-saisie").addEventListener("click", function () { if (!$("p-saisie").hidden && !S.editRef) { $("p-saisie").hidden = true; return; } openForm(null); });
     $("b-savex").addEventListener("click", function () { $("p-saisie").hidden = true; S.editRef = null; BON = null; vueBon(""); });
     $("s-bon").addEventListener("change", function () { choisirBon(this.files && this.files[0]); });
-    $("s-bon-x").addEventListener("click", function () { BON = null; $("s-bon").value = ""; $("s-bon-nom").textContent = ""; this.hidden = true; vueBon(""); });
+    $("s-ia").addEventListener("click", lireAuto);
+    $("s-bon-x").addEventListener("click", function () { FILEQ = []; FILEN = 0; $("s-ia").hidden = true; iaInfo("");  BON = null; $("s-bon").value = ""; $("s-bon-nom").textContent = ""; this.hidden = true; vueBon(""); });
     $("k-bonm-x").addEventListener("click", function () { $("k-bonm").hidden = true; });
     $("k-bonm").addEventListener("click", function (ev) { if (ev.target === this) this.hidden = true; });
     document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") $("k-bonm").hidden = true; });
