@@ -184,3 +184,25 @@ details ul{margin:8px 0 0;padding-left:18px}details li{margin:4px 0}
 
 #v-rech{margin-bottom:10px}.v-res{display:grid;gap:6px;margin-top:6px}.v-it{display:flex;flex-direction:column;align-items:flex-start;text-align:left;border:1px solid #d8deee;background:#f6f8fd;border-radius:12px;padding:8px 12px;font:inherit;cursor:pointer;color:inherit}.v-it span{font-size:13px;color:#56617d}.v-it:hover,.v-it:focus{border-color:#2b54c8}
 #vt-bloc{margin-bottom:16px}#vt-bloc h3{margin:16px 0 6px}.vt-ligne{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.vt-ligne label{margin:0;font-weight:800}.vt-ligne select{flex:1 1 220px;max-width:420px}.vt-lien{word-break:break-all}#vt-form{border-top:1px solid #d8deee;margin-top:12px;padding-top:4px}.btn.arm{background:#b42318;color:#fff;border-color:#b42318}
+
+/* ── Bon reçu joint (PDF ou photo) ── */
+.k-bon{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 4px;padding:10px;border:1px dashed var(--line,#d8d0c4);border-radius:12px}
+.k-bon label.btn{cursor:pointer}
+.k-vue{background:#fff;border:1px solid var(--line,#d8d0c4);border-radius:14px;padding:8px;margin:0 0 12px;box-shadow:0 6px 24px rgba(0,0,0,.08)}
+.k-vue-h{font-weight:800;font-size:13px;margin:2px 4px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.k-vue img{display:block;width:100%;height:auto;max-height:65vh;object-fit:contain;border-radius:8px}
+.k-vue iframe{display:block;width:100%;height:65vh;border:0;border-radius:8px}
+@media(min-width:900px){
+  #p-saisie.avec-bon{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,46%);column-gap:18px;align-items:start}
+  #p-saisie.avec-bon>*{grid-column:1}
+  #p-saisie.avec-bon>#s-vue{grid-column:2;grid-row:1/span 40;position:sticky;top:120px;margin:0}
+  #p-saisie.avec-bon .k-vue img{max-height:calc(100vh - 170px)}#p-saisie.avec-bon .k-vue iframe{height:calc(100vh - 170px)}
+}
+.k-modal{position:fixed;inset:0;background:rgba(20,14,10,.6);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+.k-modal[hidden]{display:none}
+.k-modal-in{background:#fff;border-radius:16px;width:min(920px,100%);max-height:94vh;display:flex;flex-direction:column;overflow:hidden}
+.k-modal-h{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line,#d8d0c4)}
+.k-modal-h span{display:flex;gap:6px}
+#k-bonm-c{overflow:auto;padding:10px;flex:1}
+#k-bonm-c img{display:block;max-width:100%;margin:0 auto}
+#k-bonm-c iframe{width:100%;height:78vh;border:0}

@@ -105,6 +105,7 @@
       '<div class="o-acts"><select data-act="st" class="st' + si + '" aria-label="Statut de la commande ' + esc(o.ref) + '">' +
       STATUTS.map(function (s) { return "<option" + (s === o.st ? " selected" : "") + ">" + esc(s) + "</option>"; }).join("") + "</select>" +
       (K.telOk(o.tel) ? '<a class="btn wa" data-act="conf" href="' + esc(confUrl(o)) + '" target="_blank" rel="noopener">Confirmer</a>' : "") +
+      (o.pj && o.pj.id ? '<button type="button" class="btn" data-act="bon" title="Voir le bon reçu : ' + esc(o.pj.nom || '') + '">📎 Bon</button>' : "") +
       '<button type="button" class="btn" data-act="edit">Modifier</button><button type="button" class="btn del" data-act="del">Supprimer</button></div></article>';
   }
   function renderCommandes() {
@@ -243,7 +244,66 @@
     cart.load(o ? o.lines : []);
     picker.draw(); formTotal(); $("s-err").textContent = "";
     $("p-coller").hidden = true; $("p-saisie").hidden = false;
+    bonReset(o && o.pj);
     $("p-saisie").scrollIntoView({ block: "start" });
+  }
+  /* ── Bon reçu joint (PDF ou photo) : rangé sur le Drive par le serveur, montré à côté du formulaire ── */
+  var BON = null, BONURL = "";
+  function bonApi() { return typeof window.PELB_API === "function" && S.shared; }
+  function vueBon(url, type, nom) {
+    var v = $("s-vue"); if (BONURL && BONURL !== url) URL.revokeObjectURL(BONURL); BONURL = url;
+    if (!url) { v.hidden = true; v.innerHTML = ""; $("p-saisie").classList.remove("avec-bon"); return; }
+    v.innerHTML = '<div class="k-vue-h">📎 ' + esc(nom || "Bon reçu") + "</div>" + (/^image\//.test(type) ? '<img alt="Bon de commande reçu" src="' + url + '">' : '<iframe title="Bon de commande reçu" src="' + url + '"></iframe>');
+    v.hidden = false; $("p-saisie").classList.add("avec-bon");
+  }
+  function bonReset(pj) {
+    BON = null; $("s-bon").value = ""; $("s-bonz").hidden = !bonApi();
+    $("s-bon-x").hidden = true; $("s-bon-nom").textContent = pj && pj.id ? "Bon déjà joint : " + (pj.nom || "") + " (choisir un fichier pour le remplacer)" : "";
+    vueBon("");
+    if (pj && pj.id && bonApi()) lireBon(pj).then(function (u) { if ($("p-saisie").hidden || !u) return; vueBon(u, pj.type, pj.nom); }, function () {});
+  }
+  function compresser(f) {
+    if (!/^image\/(jpeg|png|webp)$/.test(f.type)) return Promise.resolve(f);
+    return new Promise(function (res) {
+      var im = new Image(), u = URL.createObjectURL(f);
+      im.onload = function () {
+        var k = Math.min(1, 2000 / Math.max(im.width, im.height)), c = document.createElement("canvas");
+        c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(u);
+        c.toBlob(function (b) { res(b && b.size < f.size ? new File([b], f.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" }) : f); }, "image/jpeg", 0.82);
+      };
+      im.onerror = function () { URL.revokeObjectURL(u); res(f); };
+      im.src = u;
+    });
+  }
+  function choisirBon(f) {
+    if (!f) return;
+    if (!/^(application\/pdf|image\/)/.test(f.type)) { $("s-err").textContent = "Format accepté : PDF ou photo."; return; }
+    compresser(f).then(function (g) {
+      if (g.size > 10 * 1024 * 1024) { $("s-err").textContent = "Fichier trop lourd (10 Mo maximum)."; return; }
+      BON = g; $("s-err").textContent = ""; $("s-bon-nom").textContent = g.name + " · " + Math.max(1, Math.round(g.size / 1024)) + " Ko"; $("s-bon-x").hidden = false;
+      vueBon(URL.createObjectURL(g), g.type, g.name);
+    });
+  }
+  function b64De(blob) { return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(String(r.result).split(",")[1] || ""); }; r.onerror = rej; r.readAsDataURL(blob); }); }
+  function envoyerBon(ref, f) {
+    return b64De(f).then(function (b) { return window.PELB_API("bonJoindre", [ref, f.name, f.type, b]); });
+  }
+  var BONCACHE = {};
+  function lireBon(pj) {
+    if (BONCACHE[pj.id]) return Promise.resolve(BONCACHE[pj.id]);
+    return window.PELB_API("bonLire", [pj.id]).then(function (r) {
+      var bin = atob(r.b64), a = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+      return (BONCACHE[pj.id] = URL.createObjectURL(new Blob([a], { type: r.type || pj.type })));
+    });
+  }
+  function voirBon(o) {
+    var m = $("k-bonm"), c = $("k-bonm-c"); $("k-bonm-t").textContent = "Bon de " + (((o.nom || "") + " " + (o.prenom || "")).trim() || o.ref) + " · " + o.ref;
+    c.innerHTML = '<p class="hint">Chargement du bon…</p>'; m.hidden = false;
+    lireBon(o.pj).then(function (u) {
+      c.innerHTML = /^image\//.test(o.pj.type) ? '<img alt="Bon de commande reçu" src="' + u + '">' : '<iframe title="Bon de commande reçu" src="' + u + '"></iframe>';
+      var dl = $("k-bonm-dl"); dl.href = u; dl.download = o.ref + " – " + (o.pj.nom || "bon");
+    }, function (e) { c.innerHTML = '<p class="err">' + esc((e && e.message) || "Bon introuvable") + "</p>"; });
   }
   function setSel(id, v) {
     var s = $(id), found = [].some.call(s.options, function (o) { return o.value === v || o.text === v; });
@@ -259,9 +319,16 @@
     var o = old ? JSON.parse(JSON.stringify(old)) : { ref: newPaperRef(), at: new Date().toISOString(), src: "papier" };
     o.nom = val("s-nom"); o.prenom = val("s-prenom"); o.tel = val("s-tel"); o.eleve = val("s-eleve"); o.classe = $("s-classe").value; o.pay = $("s-pay").value;
     o.st = $("s-st").value; o.note = val("s-note"); o.lines = lines; delete o.alertes;
-    put(o).then(function (ok) { if (ok) toast("Commande " + o.ref + (old ? " modifiée" : " enregistrée")); });
-    if (old) { $("p-saisie").hidden = true; S.editRef = null; var c = document.querySelector('[data-ref="' + o.ref + '"]'); if (c) c.scrollIntoView({ block: "center" }); return; }
-    $("s-nom").value = ""; $("s-prenom").value = ""; $("s-tel").value = ""; $("s-eleve").value = ""; $("s-note").value = ""; $("s-err").textContent = "";
+    var bon = BON; BON = null;
+    put(o).then(function (ok) {
+      if (ok) toast("Commande " + o.ref + (old ? " modifiée" : " enregistrée") + (bon ? " · envoi du bon…" : ""));
+      if (!ok || !bon || !bonApi()) return;
+      envoyerBon(o.ref, bon).then(function (pj) {
+        var n = JSON.parse(JSON.stringify(S.orders[o.ref] || o)); n.pj = pj; return put(n).then(function (ok2) { if (ok2) toast("📎 Bon joint à la commande " + o.ref); });
+      }, function (e) { toast("Commande enregistrée, mais le bon n’a pas pu être joint : " + ((e && e.message) || "réessayez avec « Modifier »")); });
+    });
+    if (old) { $("p-saisie").hidden = true; S.editRef = null; vueBon(""); var c = document.querySelector('[data-ref="' + o.ref + '"]'); if (c) c.scrollIntoView({ block: "center" }); return; }
+    $("s-nom").value = ""; $("s-prenom").value = ""; $("s-tel").value = ""; $("s-eleve").value = ""; $("s-note").value = ""; $("s-err").textContent = ""; bonReset(null);
     cart.clear(); picker.draw(); formTotal();
     $("p-saisie").scrollIntoView({ block: "start" });
   }
@@ -399,7 +466,6 @@
           txt("Commande groupée passée par : " + orgNom(), 50, 732, { f: HB, s: 9.5 });
           txt("Récapitulatif de " + R.act.length + " commande" + (R.act.length > 1 ? "s" : "") + " (" + R.nq + " " + UNITES + ", commandes annulées exclues)", 50, 716, { s: 9 });
           txt("Vente : " + K.titre() + "   ·   édité le " + dateJour(), 50, 700, { s: 9, c: mute });
-          txt("Encaissé : " + eur(R.paid) + "   ·   reste à encaisser : " + eur(R.total - R.paid), 50, 688, { s: 8.5, c: mute });
           var A = K.articles, half = Math.ceil(A.length / 2), cols = [A.slice(0, half), A.slice(half)], top = 668, rh = Math.min(36, (top - 120) / half), st = [0, 0];
           cols.forEach(function (L, k) {
             var x0 = 40 + k * ((W - 80) / 2 + 4), cw = (W - 80) / 2 - 4, qx = x0 + cw - 82, tx = x0 + cw - 52;
@@ -445,19 +511,35 @@
     return "🍫 " + K.titre() + " – récapitulatif des commandes\n" + R.act.length + " commandes · " + R.nq + " " + UNITES + " · " + K.eur(R.total) + " (encaissé : " + K.eur(R.paid) + ")\n\nÀ commander au fournisseur :\n" +
       R.G.map(function (g) { return "🔹 " + g.q + " × " + g.n + " — " + K.eur(g.amt); }).join("\n") + "\n\nPar " + LCL + " :\n" + R.Cl.map(function (c) { return "• " + c.c + " : " + c.n + " cde" + (c.n > 1 ? "s" : "") + ", " + K.eur(c.tot); }).join("\n");
   }
+  /* Partage : les fichiers sont préparés à l'ouverture du menu, pour que le clic sur WhatsApp/SMS/Mail
+     déclenche la feuille de partage immédiatement (le navigateur l'exige). */
+  var SHAREF = null, SHAREP = null;
+  function preparerPartage() {
+    SHAREF = null; var bt = [].slice.call(document.querySelectorAll("[data-share]")); bt.forEach(function (b) { b.disabled = true; });
+    $("k-share-h").textContent = "Préparation de l’Excel et du PDF…";
+    SHAREP = Promise.all([buildXlsx(), buildPdf()]).then(function (F) {
+      SHAREF = F; bt.forEach(function (b) { b.disabled = false; });
+      $("k-share-h").textContent = "Prêt : choisissez où envoyer l’Excel et le PDF.";
+    }, function () { $("k-share-h").textContent = "Préparation impossible, réessayez."; });
+  }
   function partager(canal) {
-    var label = $("b-share").textContent;
-    avecBouton("b-share", label, function () { return Promise.all([buildXlsx(), buildPdf()]); }).then(function (F) {
-      var t = texteRecap(), titre = K.titre() + " – récapitulatif";
-      if (navigator.canShare && navigator.canShare({ files: F })) {
-        return navigator.share({ files: F, title: titre, text: t }).then(function () { toast("Partagé"); }, function (e) { if (!e || e.name !== "AbortError") toast("Partage impossible"); });
-      }
-      return F.reduce(function (p, f) { return p.then(function () { return saveFile(f.name, f); }); }, Promise.resolve()).then(function () {
-        var u = canal === "wa" ? "https://wa.me/?text=" + encodeURIComponent(t) : canal === "sms" ? "sms:?&body=" + encodeURIComponent(t) : "mailto:?subject=" + encodeURIComponent(titre) + "&body=" + encodeURIComponent(t);
-        window.open(u, canal === "wa" ? "_blank" : "_self");
-        toast("Fichiers Excel et PDF téléchargés : joignez-les au message");
-      });
-    }, function () {});
+    var F = SHAREF; if (!F) return;
+    var t = texteRecap(), titre = K.titre() + " – récapitulatif";
+    var lots = [F, F.filter(function (f) { return /pdf$/.test(f.type); })], lot = null;
+    if (navigator.canShare) lots.some(function (L) { try { if (navigator.canShare({ files: L })) { lot = L; return true; } } catch (e) {} return false; });
+    if (lot) {
+      navigator.share({ files: lot, title: titre, text: t }).then(function () { toast(lot.length < F.length ? "PDF partagé (l’Excel n’est pas accepté par ce partage : utilisez « Exporter en Excel »)" : "Partagé"); },
+        function (e) { if (e && e.name === "AbortError") return; secours(canal, F, t, titre); });
+      return;
+    }
+    secours(canal, F, t, titre);
+  }
+  function secours(canal, F, t, titre) {
+    F.reduce(function (p, f) { return p.then(function () { return saveFile(f.name, f); }); }, Promise.resolve()).then(function () {
+      var u = canal === "wa" ? "https://wa.me/?text=" + encodeURIComponent(t) : canal === "sms" ? "sms:?&body=" + encodeURIComponent(t) : "mailto:?subject=" + encodeURIComponent(titre) + "&body=" + encodeURIComponent(t);
+      window.open(u, canal === "wa" ? "_blank" : "_self");
+      toast("Excel et PDF téléchargés : joignez-les au message qui s’ouvre");
+    });
   }
   function copierTableau() {
     var tsv = rowsCommandes().map(function (r) { return r.map(function (c) { return typeof c === "number" ? String(c).replace(".", ",") : String(c == null ? "" : c).replace(/[\t\n]/g, " "); }).join("\t"); }).join("\n");
@@ -496,7 +578,12 @@
     $("b-impx").addEventListener("click", function () { $("p-coller").hidden = true; });
     $("b-imp").addEventListener("click", importer);
     $("b-saisie").addEventListener("click", function () { if (!$("p-saisie").hidden && !S.editRef) { $("p-saisie").hidden = true; return; } openForm(null); });
-    $("b-savex").addEventListener("click", function () { $("p-saisie").hidden = true; S.editRef = null; });
+    $("b-savex").addEventListener("click", function () { $("p-saisie").hidden = true; S.editRef = null; BON = null; vueBon(""); });
+    $("s-bon").addEventListener("change", function () { choisirBon(this.files && this.files[0]); });
+    $("s-bon-x").addEventListener("click", function () { BON = null; $("s-bon").value = ""; $("s-bon-nom").textContent = ""; this.hidden = true; vueBon(""); });
+    $("k-bonm-x").addEventListener("click", function () { $("k-bonm").hidden = true; });
+    $("k-bonm").addEventListener("click", function (ev) { if (ev.target === this) this.hidden = true; });
+    document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") $("k-bonm").hidden = true; });
     $("b-save").addEventListener("click", saveForm);
     $("k-q").addEventListener("input", function (ev) { S.q = ev.target.value; renderCommandes(); });
     $("k-fcl").addEventListener("change", function (ev) { S.fcl = ev.target.value; renderCommandes(); });
@@ -511,6 +598,7 @@
       var b = ev.target.closest("[data-act]"); if (!b || b.dataset.act === "st") return;
       var o = S.orders[b.closest("[data-ref]").dataset.ref]; if (!o) return;
       if (b.dataset.act === "edit") openForm(o);
+      else if (b.dataset.act === "bon") voirBon(o);
       else if (b.dataset.act === "conf") { if (o.st === STATUTS[0] && STATUTS[1]) { var n = JSON.parse(JSON.stringify(o)); n.st = STATUTS[1]; setTimeout(function () { put(n); }, 300); } }
       else if (b.dataset.act === "del") {
         if (b.dataset.ok !== "1") { b.dataset.ok = "1"; b.classList.add("arm"); b.textContent = "Confirmer ?"; setTimeout(function () { if (b.isConnected) { b.dataset.ok = ""; b.classList.remove("arm"); b.textContent = "Supprimer"; } }, 5000); return; }
@@ -519,7 +607,7 @@
     });
     $("b-xlsx").addEventListener("click", exporter);
     $("b-pdf").addEventListener("click", exporterPdf);
-    $("b-share").addEventListener("click", function () { var m = $("k-sharem"); m.hidden = !m.hidden; });
+    $("b-share").addEventListener("click", function () { var m = $("k-sharem"); m.hidden = !m.hidden; if (!m.hidden) preparerPartage(); });
     [].forEach.call(document.querySelectorAll("[data-share]"), function (b) { b.addEventListener("click", function () { $("k-sharem").hidden = true; partager(b.dataset.share); }); });
     $("b-tsv").addEventListener("click", copierTableau);
     $("b-wipe").addEventListener("click", function () {
