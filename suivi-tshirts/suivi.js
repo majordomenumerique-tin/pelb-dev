@@ -91,7 +91,7 @@
   }
   function card(o, dbl) {
     var si = Math.max(0, STATUTS.indexOf(o.st));
-    var meta1 = [o.eleve ? esc(LAB.eleve) + " : " + esc(o.eleve) : "", esc(o.classe || ""), o.tel ? (K.telOk(o.tel) ? '<a href="tel:+' + esc(K.telIntl(o.tel)) + '">' + esc(o.tel) + "</a>" : esc(o.tel)) : ""].filter(Boolean).join(" · ");
+    var meta1 = [o.eleve ? esc(LAB.eleve) + " : " + esc(o.eleve) : "", esc(o.classe || ""), o.tel ? (K.telOk(o.tel) ? '<a href="tel:+' + esc(K.telIntl(o.tel)) + '">' + esc(o.tel) + "</a>" : esc(o.tel)) : "", o.mail ? '<a href="mailto:' + esc(o.mail) + '">' + esc(o.mail) + "</a>" : ""].filter(Boolean).join(" · ");
     var meta2 = [esc(o.pay || ""), o.src === "papier" ? "Bon papier" : (o.src === "web" ? "En ligne" : "WhatsApp"), esc(dateTxt(o.at))].filter(Boolean).join(" · ");
     var nom = ((o.nom || "").toUpperCase() + " " + (o.prenom || "")).trim() || o.eleve || "Sans nom";
     return '<article class="o' + (isActive(o) ? "" : " off") + '" data-ref="' + esc(o.ref) + '">' +
@@ -180,6 +180,7 @@
         STATUTS.filter(function (s) { return sm[s]; }).map(function (s) { return "<tr><td>" + esc(s) + '</td><td class="n">' + sm[s].n + '</td><td class="n">' + K.eurUI(sm[s].t) + "</td></tr>"; }).join("") + "</tbody></table></div>";
     }
     $("k-recap").innerHTML = h;
+    renderClients();
   }
 
   /* ── Onglet Tarifs ── */
@@ -212,7 +213,111 @@
     el.textContent = t; el.hidden = !t;
     $("k-main").hidden = S.shared && !S.canEdit;
   }
-  function render() { renderState(); renderCommandes(); if (S.tab === "recap") renderRecap(); }
+
+  /* ── Clients de la vente (récap) et base de contacts des familles (C:clients/, toutes ventes) ── */
+  var VCODE = (C.vente && C.vente.code) || C.id || "vente";
+  function normTel(t) { var d = K.telIntl(t || ""); return d.length >= 9 ? d.slice(-9) : ""; }
+  function normTxt(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim(); }
+  function cleClient(o) {
+    var t = normTel(o.tel); if (t) return "t" + t;
+    var m = String(o.mail || "").trim().toLowerCase(); if (m) return "m" + m.replace(/[^a-z0-9]+/g, "-");
+    var n = normTxt((o.nom || "") + " " + (o.prenom || "")), e = normTxt(o.eleve); return "n" + (n + "-" + e).replace(/ /g, "-").slice(0, 60);
+  }
+  function clientsDeLaVente() {
+    var G = {};
+    all().filter(isActive).forEach(function (o) {
+      var k = cleClient(o), g = G[k] || (G[k] = { k: k, nom: "", prenom: "", tel: "", mail: "", eleves: [], classes: [], cmds: [], tot: 0, paid: 0 });
+      if (!g.nom && o.nom) { g.nom = o.nom; g.prenom = o.prenom || ""; }
+      if (!g.tel && o.tel) g.tel = o.tel; if (!g.mail && o.mail) g.mail = o.mail;
+      if (o.eleve && g.eleves.indexOf(o.eleve) < 0) g.eleves.push(o.eleve); if (o.classe && g.classes.indexOf(o.classe) < 0) g.classes.push(o.classe);
+      g.cmds.push(o); g.tot += tot(o); if (isPaid(o)) g.paid += tot(o);
+    });
+    return Object.keys(G).map(function (k) { return G[k]; }).sort(function (a, b) { return (a.nom || a.eleves[0] || "").localeCompare(b.nom || b.eleves[0] || ""); });
+  }
+  function texteClient(g) {
+    var p = (g.prenom || "").trim(), L = [];
+    L.push("Bonjour" + (p ? " " + p : "") + " 🙂");
+    L.push("Voici le récapitulatif de votre commande « " + K.titre() + " » :");
+    g.cmds.forEach(function (o) {
+      L.push(""); L.push("Commande " + o.ref + (o.eleve ? " – " + o.eleve : ""));
+      (o.lines || []).forEach(function (l) { L.push("🔹 " + l.q + " × " + l.n + " — " + K.eur(l.q * l.p)); });
+      L.push("Total : " + K.eur(tot(o)) + (isPaid(o) ? " – réglé ✅" : " – à régler" + (o.pay ? " (" + o.pay + ")" : "")));
+    });
+    if (g.cmds.length > 1) { L.push(""); L.push("Total général : " + K.eur(g.tot) + (g.tot - g.paid > 0 ? " · reste à régler : " + K.eur(g.tot - g.paid) : " · tout est réglé ✅")); }
+    if (C.retrait) { L.push(""); L.push("📦 Retrait : " + C.retrait); }
+    L.push(""); L.push("Merci pour votre soutien ! 🙏"); L.push("L’équipe PELB");
+    return L.join("\n");
+  }
+  function liensClient(g) {
+    var t = texteClient(g), sujet = K.titre() + " – votre commande", h = "";
+    h += K.telOk(g.tel) ? '<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/' + esc(K.telIntl(g.tel)) + "?text=" + encodeURIComponent(t) + '">WhatsApp</a>' : '<button type="button" class="btn" disabled>WhatsApp</button>';
+    h += K.telOk(g.tel) ? '<a class="btn" href="sms:+' + esc(K.telIntl(g.tel)) + "?&body=" + encodeURIComponent(t) + '">SMS</a>' : '<button type="button" class="btn" disabled>SMS</button>';
+    h += g.mail ? '<a class="btn" href="mailto:' + esc(g.mail) + "?subject=" + encodeURIComponent(sujet) + "&body=" + encodeURIComponent(t) + '">Mail</a>' : '<button type="button" class="btn" disabled title="Pas d’e-mail : ajoutez-le avec « Modifier »">Mail</button>';
+    return h;
+  }
+  function renderClients() {
+    var G = clientsDeLaVente(), box = $("k-clients"); if (!box) return;
+    if (!G.length) { box.innerHTML = "<h2>Clients</h2><p class=\"hint\">Aucune commande pour l’instant.</p>"; return; }
+    var sansTel = G.filter(function (g) { return !K.telOk(g.tel); }).length;
+    box.innerHTML = "<h2>Clients (" + G.length + ")</h2><p class=\"hint\">Envoyez à chaque personne le récapitulatif de sa commande (articles, total, réglé ou non" + (C.retrait ? ", retrait" : "") + "). Le message s’ouvre prêt à envoyer." + (sansTel ? " " + sansTel + " client" + (sansTel > 1 ? "s" : "") + " sans téléphone valide." : "") + "</p>" +
+      '<div class="cl-list">' + G.map(function (g) {
+        var reste = g.tot - g.paid;
+        return '<div class="cl-row"><div class="cl-txt"><b>' + esc(((g.nom || "").toUpperCase() + " " + g.prenom).trim() || g.eleves[0] || "Sans nom") + "</b>" +
+          (g.eleves.length ? " · élève : " + esc(g.eleves.join(", ")) : "") + (g.classes.length ? " · " + esc(g.classes.join(", ")) : "") +
+          '<div class="cl-meta">' + [g.tel ? esc(g.tel) : "pas de téléphone", g.mail ? esc(g.mail) : "", g.cmds.length + " commande" + (g.cmds.length > 1 ? "s" : "") + " · " + K.eurUI(g.tot) + (reste > 0 ? ' · <span class="cl-due">reste ' + K.eurUI(reste) + "</span>" : " · réglé ✓")].filter(Boolean).join(" · ") + "</div></div>" +
+          '<div class="cl-acts">' + liensClient(g) + "</div></div>";
+      }).join("") + "</div>";
+  }
+  /* Base de contacts : mise à jour (sans doublon) à partir des commandes de cette vente ; n'écrit que ce qui change. */
+  var SYNC_T = null, SYNC_EN = false;
+  function clientsSyncPlus() { if (!S.shared || typeof window.PELB_API !== "function") return; clearTimeout(SYNC_T); SYNC_T = setTimeout(clientsSync, 2500); }
+  function chercherContact(B, g) {
+    var t = normTel(g.tel), m = String(g.mail || "").trim().toLowerCase(), n = normTxt(g.nom + " " + g.prenom), e = g.eleves.map(normTxt);
+    var ks = Object.keys(B);
+    return ks.filter(function (k) { var c = B[k]; return t && normTel(c.tel) === t; })[0] || ks.filter(function (k) { var c = B[k]; return m && String(c.mail || "").toLowerCase() === m; })[0] ||
+      ks.filter(function (k) { var c = B[k]; return n && normTxt((c.nom || "") + " " + (c.prenom || "")) === n && (c.eleves || []).some(function (x) { return e.indexOf(normTxt(x)) >= 0; }); })[0] || null;
+  }
+  function clientsSync() {
+    if (SYNC_EN) return; var B = window.PELB_CLIENTS || (window.PELB_CLIENTS = {}), ops = [];
+    clientsDeLaVente().forEach(function (g) {
+      var k = chercherContact(B, g) || "C:clients/" + g.k, old = B[k], c = old ? JSON.parse(JSON.stringify(old)) : { cree: new Date().toISOString(), eleves: [], classes: [], ventes: {} };
+      if (!c.nom && g.nom) c.nom = g.nom; if (!c.prenom && g.prenom) c.prenom = g.prenom; if (!c.tel && g.tel) c.tel = g.tel; if (!c.mail && g.mail) c.mail = g.mail;
+      g.eleves.forEach(function (x) { if (c.eleves.indexOf(x) < 0) c.eleves.push(x); }); g.classes.forEach(function (x) { if (c.classes.indexOf(x) < 0) c.classes.push(x); });
+      c.ventes = c.ventes || {}; c.ventes[VCODE] = { titre: K.titre(), cmds: g.cmds.map(function (o) { return o.ref; }), total: g.tot };
+      var a = JSON.stringify(Object.assign({}, old || {}, { maj: "" })), b = JSON.stringify(Object.assign({}, c, { maj: "" }));
+      if (a !== b) { c.maj = new Date().toISOString(); B[k] = c; ops.push({ k: k, v: c }); }
+    });
+    if (!ops.length) return;
+    SYNC_EN = true;
+    var lots = []; for (var i = 0; i < ops.length; i += 100) lots.push(ops.slice(i, i + 100));
+    lots.reduce(function (p, L) { return p.then(function () { return window.PELB_API("ecrireLot", [L]); }); }, Promise.resolve())
+      .then(function () { SYNC_EN = false; if (S.tab === "contacts") renderContacts(); }, function () { SYNC_EN = false; });
+  }
+  function contactsListe() {
+    var B = window.PELB_CLIENTS || {};
+    return Object.keys(B).map(function (k) { var c = B[k]; c.__k = k; return c; }).sort(function (a, b) { return ((a.nom || "") + (a.eleves || [""])[0]).localeCompare((b.nom || "") + (b.eleves || [""])[0]); });
+  }
+  function renderContacts() {
+    var q = normTxt($("ct-q").value), L = contactsListe().filter(function (c) { return !q || normTxt([c.nom, c.prenom, c.tel, c.mail].concat(c.eleves || [], c.classes || []).join(" ")).indexOf(q) >= 0; });
+    $("ct-list").innerHTML = '<p class="hint">' + L.length + " contact" + (L.length > 1 ? "s" : "") + (q ? " trouvé" + (L.length > 1 ? "s" : "") : " dans la base") + "</p>" + '<div class="cl-list">' + L.map(function (c) {
+      var vs = Object.keys(c.ventes || {}).map(function (v) { return c.ventes[v].titre || v; });
+      return '<div class="cl-row"><div class="cl-txt"><b>' + esc(((c.nom || "").toUpperCase() + " " + (c.prenom || "")).trim() || (c.eleves || [])[0] || "Sans nom") + "</b>" +
+        ((c.eleves || []).length ? " · élève : " + esc(c.eleves.join(", ")) : "") + ((c.classes || []).length ? " · " + esc(c.classes.join(", ")) : "") +
+        '<div class="cl-meta">' + [c.tel ? '<a href="tel:+' + esc(K.telIntl(c.tel)) + '">' + esc(c.tel) + "</a>" : "", c.mail ? '<a href="mailto:' + esc(c.mail) + '">' + esc(c.mail) + "</a>" : "", vs.length ? "ventes : " + esc(vs.join(", ")) : ""].filter(Boolean).join(" · ") + "</div></div>" +
+        '<div class="cl-acts">' + (K.telOk(c.tel) ? '<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/' + esc(K.telIntl(c.tel)) + '">WhatsApp</a><a class="btn" href="sms:+' + esc(K.telIntl(c.tel)) + '">SMS</a>' : "") + (c.mail ? '<a class="btn" href="mailto:' + esc(c.mail) + '">Mail</a>' : "") + "</div></div>";
+    }).join("") + "</div>";
+  }
+  function exporterContacts() {
+    var L = contactsListe();
+    loadLib("exceljs.min.js", "ExcelJS").then(function (EX) {
+      var wb = new EX.Workbook(), ws = wb.addWorksheet("Contacts", { views: [{ showGridLines: false, state: "frozen", ySplit: 1 }] });
+      ws.columns = [{ header: "Nom", width: 20 }, { header: "Prénom", width: 16 }, { header: "Téléphone", width: 16 }, { header: "E-mail", width: 28 }, { header: "Élève(s)", width: 28 }, { header: "Classe(s)", width: 14 }, { header: "Ventes", width: 30 }];
+      L.forEach(function (c) { ws.addRow([(c.nom || "").toUpperCase(), c.prenom || "", c.tel || "", c.mail || "", (c.eleves || []).join(", "), (c.classes || []).join(", "), Object.keys(c.ventes || {}).map(function (v) { return c.ventes[v].titre || v; }).join(", ")]); });
+      ws.getRow(1).eachCell(function (x) { x.font = { name: "Arial", bold: true }; x.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFEFE6D2" } }; });
+      return wb.xlsx.writeBuffer();
+    }).then(function (b) { return saveFile("Contacts familles PELB.xlsx", new Blob([b], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); }).then(function () { toast("Contacts exportés"); }, function () { toast("Export impossible"); });
+  }
+  function render() { renderState(); renderCommandes(); if (S.tab === "recap") renderRecap(); if (S.tab === "contacts") renderContacts(); clientsSyncPlus(); }
 
   /* ── Import d'un message WhatsApp ── */
   function importer() {
@@ -238,7 +343,7 @@
     S.editRef = o ? o.ref : null;
     $("s-title").textContent = o ? "Modifier la commande " + o.ref : "Saisir un bon papier";
     $("s-hint").textContent = o ? "Corrigez les articles ou les coordonnées, puis « Enregistrer »." : "Recopiez le bon : articles, puis coordonnées. Après « Enregistrer », le formulaire reste ouvert pour le bon suivant.";
-    $("s-nom").value = o ? o.nom || "" : ""; $("s-prenom").value = o ? o.prenom || "" : ""; $("s-tel").value = o ? o.tel || "" : "";
+    $("s-nom").value = o ? o.nom || "" : ""; $("s-prenom").value = o ? o.prenom || "" : ""; $("s-tel").value = o ? o.tel || "" : ""; $("s-mail").value = o ? o.mail || "" : "";
     $("s-eleve").value = o ? o.eleve || "" : ""; $("s-note").value = o ? o.note || "" : "";
     if (o) { setSel("s-classe", o.classe || ""); setSel("s-pay", o.pay || PAYS[0]); setSel("s-st", o.st || STATUTS[0]); }
     cart.load(o ? o.lines : []);
@@ -406,7 +511,7 @@
     openForm(null); $("p-lot").hidden = true;
     var f = it.f; f.__page = true; FILEQ = []; FILEN = 0;
     BON = f; $("s-bon-nom").textContent = f.name; $("s-bon-x").hidden = false; vueBon(URL.createObjectURL(f), f.type, f.name);
-    $("s-ia").hidden = !IA; if (it.c) appliquerBon({ articles: [], doutes: [] }, 1), (function () { var c = it.c; cart.load(c.lines); picker.draw(); formTotal(); $("s-nom").value = c.nom; $("s-prenom").value = c.prenom; $("s-tel").value = c.tel; $("s-eleve").value = c.eleve; if (c.classe) $("s-classe").value = c.classe; if (c.pay) $("s-pay").value = c.pay; $("s-st").value = c.st; $("s-note").value = c.note; iaInfo("Bon " + (it.i + 1) + " du lot : corrigez puis « Enregistrer »." + (c.doutes.length ? "<br>⚠️ À vérifier : " + c.doutes.map(esc).join(" · ") : ""), "warn"); })();
+    $("s-ia").hidden = !IA; if (it.c) appliquerBon({ articles: [], doutes: [] }, 1), (function () { var c = it.c; cart.load(c.lines); picker.draw(); formTotal(); $("s-nom").value = c.nom; $("s-prenom").value = c.prenom; $("s-tel").value = c.tel; $("s-mail").value = c.mail || ""; $("s-eleve").value = c.eleve; if (c.classe) $("s-classe").value = c.classe; if (c.pay) $("s-pay").value = c.pay; $("s-st").value = c.st; $("s-note").value = c.note; iaInfo("Bon " + (it.i + 1) + " du lot : corrigez puis « Enregistrer »." + (c.doutes.length ? "<br>⚠️ À vérifier : " + c.doutes.map(esc).join(" · ") : ""), "warn"); })();
     else lireAuto();
   }
   function lotEnregistrer() {
@@ -414,7 +519,7 @@
     $("l-save").disabled = true; var n = 0;
     L.reduce(function (p, it) {
       return p.then(function () {
-        var c = it.c, o = { ref: newPaperRef(), at: new Date().toISOString(), src: "papier", nom: c.nom, prenom: c.prenom, tel: c.tel, eleve: c.eleve, classe: c.classe, pay: c.pay, st: c.st, note: c.note + " · lot", lines: c.lines };
+        var c = it.c, o = { ref: newPaperRef(), at: new Date().toISOString(), src: "papier", nom: c.nom, prenom: c.prenom, tel: c.tel, mail: c.mail, eleve: c.eleve, classe: c.classe, pay: c.pay, st: c.st, note: c.note + " · lot", lines: c.lines };
         lotEtat("Enregistrement " + (++n) + " / " + L.length + "…");
         return put(o).then(function (ok) {
           if (!ok) { it.etat = "erreur"; it.err = "non enregistré"; return; }
@@ -444,13 +549,13 @@
     var notes = ["Lu automatiquement" + (b.paye ? ", « payé » mentionné sur le bon" : "")], ecart = false;
     if (ecrit && Math.abs(ecrit * 100 - tot) > 1) { ecart = true; notes.push("total écrit " + String(b.total_ecrit).trim() + " ≠ articles " + K.eur(tot)); doutes.push("le total écrit sur le bon (" + b.total_ecrit + ") ne correspond pas aux articles (" + K.eur(tot) + ")"); }
     if (!lines.length) doutes.push("aucun article reconnu");
-    return { lines: lines, nom: b.nom || "", prenom: b.prenom || "", tel: b.telephone || "", eleve: b.eleve || "", classe: classe, pay: pay,
+    return { lines: lines, nom: b.nom || "", prenom: b.prenom || "", tel: b.telephone || "", mail: b.email || "", eleve: b.eleve || "", classe: classe, pay: pay,
       st: b.paye && stPaye ? stPaye : STATUTS[0], note: notes.join(" · "), doutes: doutes, ecart: ecart, tot: tot };
   }
   function appliquerBon(b, nb) {
     var c = bonVersCommande(b), doutes = c.doutes;
     cart.load(c.lines); picker.draw(); formTotal();
-    $("s-nom").value = c.nom; $("s-prenom").value = c.prenom; $("s-tel").value = c.tel; $("s-eleve").value = c.eleve;
+    $("s-nom").value = c.nom; $("s-prenom").value = c.prenom; $("s-tel").value = c.tel; $("s-mail").value = c.mail; $("s-eleve").value = c.eleve;
     if (c.classe) $("s-classe").value = c.classe; if (c.pay) $("s-pay").value = c.pay; $("s-st").value = c.st; $("s-note").value = c.note;
     if (nb > 1) doutes.push(nb + " bons détectés sur ce fichier : seul le premier est rempli");
     iaInfo("✨ Formulaire rempli depuis le bon : <b>vérifiez chaque champ, puis « Enregistrer »</b>." + (doutes.length ? '<br>⚠️ À vérifier : ' + doutes.map(esc).join(" · ") : ""), doutes.length ? "warn" : "ok");
@@ -488,7 +593,7 @@
     if (!val("s-nom") && !val("s-eleve")) { $("s-err").textContent = "Indiquez au moins un nom."; return; }
     var old = S.editRef ? S.orders[S.editRef] : null;
     var o = old ? JSON.parse(JSON.stringify(old)) : { ref: newPaperRef(), at: new Date().toISOString(), src: "papier" };
-    o.nom = val("s-nom"); o.prenom = val("s-prenom"); o.tel = val("s-tel"); o.eleve = val("s-eleve"); o.classe = $("s-classe").value; o.pay = $("s-pay").value;
+    o.nom = val("s-nom"); o.prenom = val("s-prenom"); o.tel = val("s-tel"); o.mail = val("s-mail"); o.eleve = val("s-eleve"); o.classe = $("s-classe").value; o.pay = $("s-pay").value;
     o.st = $("s-st").value; o.note = val("s-note"); o.lines = lines; delete o.alertes;
     var bon = BON; BON = null;
     put(o).then(function (ok) {
@@ -499,7 +604,7 @@
       }, function (e) { toast("Commande enregistrée, mais le bon n’a pas pu être joint : " + ((e && e.message) || "réessayez avec « Modifier »")); });
     });
     if (old) { $("p-saisie").hidden = true; S.editRef = null; vueBon(""); var c = document.querySelector('[data-ref="' + o.ref + '"]'); if (c) c.scrollIntoView({ block: "center" }); return; }
-    $("s-nom").value = ""; $("s-prenom").value = ""; $("s-tel").value = ""; $("s-eleve").value = ""; $("s-note").value = ""; $("s-err").textContent = ""; bonReset(null, true);
+    $("s-nom").value = ""; $("s-prenom").value = ""; $("s-tel").value = ""; $("s-mail").value = ""; $("s-eleve").value = ""; $("s-note").value = ""; $("s-err").textContent = ""; bonReset(null, true);
     cart.clear(); picker.draw(); formTotal();
     if (FILEQ.length) { var nx = FILEQ.shift(); choisirBon(nx); toast("Bon suivant : " + (FILEN - FILEQ.length) + "/" + FILEN); }
     $("p-saisie").scrollIntoView({ block: "start" });
@@ -720,11 +825,12 @@
 
   /* ── Onglets ── */
   function setTab(t, fromHash) {
-    if (["commandes", "recap", "tarifs", "aide"].indexOf(t) < 0) t = "commandes";
+    if (["commandes", "recap", "contacts", "tarifs", "aide"].indexOf(t) < 0) t = "commandes";
     S.tab = t;
-    ["commandes", "recap", "tarifs", "aide"].forEach(function (k) { $("tab-" + k).hidden = k !== t; });
+    ["commandes", "recap", "contacts", "tarifs", "aide"].forEach(function (k) { $("tab-" + k).hidden = k !== t; });
     [].forEach.call(document.querySelectorAll(".tabs button"), function (b) { b.setAttribute("aria-pressed", String(b.dataset.tab === t)); });
     if (t === "recap") renderRecap();
+    if (t === "contacts") renderContacts();
     if (!fromHash) { try { history.replaceState(null, "", "#" + t); } catch (e) { location.hash = t; } window.scrollTo(0, 0); }
   }
 
@@ -753,6 +859,8 @@
     $("b-savex").addEventListener("click", function () { $("p-saisie").hidden = true; S.editRef = null; BON = null; vueBon(""); });
     $("s-bon").addEventListener("change", function () { choisirBon(this.files && this.files[0]); });
     $("s-ia").addEventListener("click", lireAuto);
+    $("ct-q").addEventListener("input", renderContacts);
+    $("ct-xlsx").addEventListener("click", exporterContacts);
     $("b-lot").addEventListener("click", function () { var p = $("p-lot"); p.hidden = !p.hidden; if (!p.hidden) { $("p-saisie").hidden = true; $("p-coller").hidden = true; p.scrollIntoView({ block: "start" }); } });
     $("l-file").addEventListener("change", function () { lotCharger(this.files); this.value = ""; });
     $("l-close").addEventListener("click", function () { $("p-lot").hidden = true; });
