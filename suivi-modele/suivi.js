@@ -318,41 +318,144 @@
       if (IA) lireAuto();
     });
   }
+  /* Un PDF scanné est converti en image (page 1, haute définition) avant lecture : l'IA lit alors exactement ce qu'on voit. */
+  function enImage(f) {
+    if (f.type !== "application/pdf") return Promise.resolve(f);
+    return loadLib("pdf.min.js", "pdfjsLib").then(function (L) {
+      if (L.GlobalWorkerOptions && !L.GlobalWorkerOptions.workerSrc) L.GlobalWorkerOptions.workerSrc = libBase() + "pdf.worker.min.js";
+      return f.arrayBuffer().then(function (buf) { return L.getDocument({ data: new Uint8Array(buf) }).promise; });
+    }).then(function (doc) { return doc.getPage(1); }).then(function (pg) {
+      var v0 = pg.getViewport({ scale: 1 }), k = Math.min(3, 2200 / Math.max(v0.width, v0.height)), v = pg.getViewport({ scale: k });
+      var c = document.createElement("canvas"); c.width = Math.round(v.width); c.height = Math.round(v.height);
+      var ctx = c.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
+      return pg.render({ canvasContext: ctx, viewport: v }).promise.then(function () {
+        return new Promise(function (res) { c.toBlob(function (b) { res(new File([b], "bon.jpg", { type: "image/jpeg" })); }, "image/jpeg", 0.88); });
+      });
+    });
+  }
   function lireAuto() {
     var f = BON; if (!f) return;
     var noms = K.articles.map(function (a) { return a.n; }), classes = [].map.call($("s-classe").options, function (o) { return o.value; }).filter(Boolean);
-    $("s-ia").disabled = true; iaInfo("✨ Lecture du bon en cours… (quelques secondes)");
-    b64De(f).then(function (b) { return window.PELB_API("bonLireIA", [b, f.type, noms, classes]); }).then(function (r) {
-      $("s-ia").disabled = false;
+    var bt = $("s-ia"); bt.disabled = true; bt.textContent = "✨ Lecture en cours…"; iaInfo("✨ Lecture du bon en cours… (5 à 15 secondes)");
+    var fin = function () { bt.disabled = false; bt.textContent = "✨ Relire automatiquement"; };
+    enImage(f).then(function (img) { return b64De(img).then(function (b) { return window.PELB_API("bonLireIA", [b, img.type, noms, classes]); }); }).then(function (r) {
+      fin();
       if (BON !== f) return;
       var L = (r && r.bons) || [];
       if (!L.length) { iaInfo("Aucun bon reconnu sur ce fichier : saisissez-le à la main.", "warn"); return; }
       appliquerBon(L[0], L.length);
-    }, function (e) { $("s-ia").disabled = false; iaInfo("Lecture automatique impossible : " + esc((e && e.message) || "réessayez") + ". Saisissez le bon à la main.", "warn"); });
+      var z = $("s-ia-info"); if (z.getBoundingClientRect().top < 0 || z.getBoundingClientRect().top > innerHeight) z.scrollIntoView({ block: "center", behavior: "smooth" });
+    }, function (e) { fin(); iaInfo("Lecture automatique impossible : " + esc((e && e.message) || "réessayez") + ". Saisissez le bon à la main.", "warn"); });
+  }
+
+  /* ── Lot de bons : un PDF de classe (une page = un bon) ou plusieurs photos, lus en série puis enregistrés d'un coup ── */
+  var LOT = [];
+  function lotEtat(h, ton) { var e = $("l-etat"); e.innerHTML = h || ""; e.hidden = !h; e.className = "k-ia" + (ton ? " " + ton : ""); }
+  function doublon(c) {
+    var nom = (c.nom + " " + c.prenom).trim().toLowerCase(), el = c.eleve.trim().toLowerCase();
+    return all().filter(function (o) { return isActive(o) && tot(o) === c.tot && ((nom && ((o.nom || "") + " " + (o.prenom || "")).trim().toLowerCase() === nom) || (el && (o.eleve || "").trim().toLowerCase() === el)); }).map(function (o) { return o.ref; });
+  }
+  function lotCharger(files) {
+    files = [].slice.call(files || []); if (!files.length) return;
+    LOT = []; $("l-list").innerHTML = ""; $("l-acts").hidden = true; lotEtat("Préparation des bons…");
+    Promise.all(files.map(function (f) { return /^image\//.test(f.type) ? compresser(f).then(function (g) { return [g]; }) : decouper(f); })).then(function (LL) {
+      [].concat.apply([], LL).forEach(function (f, i) { LOT.push({ i: i, f: f, etat: "attente", url: URL.createObjectURL(f) }); });
+      lotRendre(); $("l-acts").hidden = false; lotLire();
+    });
+  }
+  function lotLire() {
+    var noms = K.articles.map(function (a) { return a.n; }), classes = [].map.call($("s-classe").options, function (o) { return o.value; }).filter(Boolean);
+    var file = LOT.slice(), actifs = 0, fini = 0;
+    function suivant() {
+      if (!file.length) return; var it = file.shift(); actifs++; it.etat = "lecture"; lotRendre();
+      enImage(it.f).then(function (img) { it.img = URL.createObjectURL(img); return b64De(img).then(function (b) { return window.PELB_API("bonLireIA", [b, img.type, noms, classes]); }); }).then(function (r) {
+        var L = (r && r.bons) || [];
+        if (!L.length) { it.etat = "vide"; it.coche = false; }
+        else { it.c = bonVersCommande(L[0]); if (L.length > 1) it.c.doutes.push(L.length + " bons sur cette page : seul le premier est pris"); it.dbl = doublon(it.c); if (it.dbl.length) it.c.doutes.push("doublon possible avec " + it.dbl.join(", ")); it.etat = "pret"; it.coche = !it.dbl.length && !it.c.ecart && it.c.lines.length > 0; }
+      }, function (e) { it.etat = "erreur"; it.err = (e && e.message) || "lecture impossible"; it.coche = false; }).then(function () {
+        actifs--; fini++; lotRendre(); lotEtat("Lecture : " + fini + " / " + LOT.length + " bons" + (fini === LOT.length ? " — terminé. Vérifiez la liste, puis « Enregistrer les bons cochés »." : "…"), fini === LOT.length ? "ok" : "");
+        suivant();
+      });
+    }
+    lotEtat("Lecture : 0 / " + LOT.length + " bons…"); for (var k = 0; k < Math.min(3, LOT.length); k++) suivant();
+  }
+  function lotRendre() {
+    $("l-list").innerHTML = LOT.map(function (it) {
+      var c = it.c, h = '<div class="l-row' + (it.etat === "fait" ? " done" : "") + '" data-l="' + it.i + '">' +
+        '<a class="l-vig" href="#" data-lv="' + it.i + '" title="Agrandir le bon">' + (it.img || /^image\//.test(it.f.type) ? '<img alt="" src="' + (it.img || it.url) + '">' : '<span>PDF</span>') + "</a><div class=\"l-txt\"><b>Bon " + (it.i + 1) + "</b>";
+      if (it.etat === "attente" || it.etat === "lecture") h += ' · <span class="hint" style="margin:0">' + (it.etat === "lecture" ? "lecture en cours…" : "en attente") + "</span>";
+      else if (it.etat === "erreur") h += ' · <span class="l-ko">' + esc(it.err) + "</span>";
+      else if (it.etat === "vide") h += ' · <span class="l-ko">aucun bon reconnu sur cette page</span>';
+      else if (c) {
+        h += " · " + esc(((c.nom || "").toUpperCase() + " " + c.prenom).trim() || "Sans nom") + (c.eleve ? " · élève : " + esc(c.eleve) : "") + (c.classe ? " · " + esc(c.classe) : "") + (c.tel ? " · " + esc(c.tel) : "") +
+          '<div class="l-art">' + (c.lines.map(function (l) { return l.q + " × " + esc(l.n); }).join(" · ") || "—") + " — <b>" + K.eurUI(c.tot) + "</b> · " + esc(c.st) + "</div>" +
+          (c.doutes.length ? '<div class="l-warn">⚠️ ' + c.doutes.map(esc).join(" · ") + "</div>" : "");
+        if (it.etat === "fait") h += '<div class="l-ok">✓ Enregistré : ' + esc(it.ref) + (it.pjErr ? " (bon non joint : " + esc(it.pjErr) + ")" : " 📎") + "</div>";
+        if (it.etat === "corrige") h += '<div class="l-ok">→ ouvert dans le formulaire pour correction</div>';
+      }
+      h += '</div><div class="l-act">';
+      if (it.etat === "pret") h += '<label><input type="checkbox" data-lc="' + it.i + '"' + (it.coche ? " checked" : "") + "> Enregistrer</label>";
+      if (it.etat === "pret" || it.etat === "vide" || it.etat === "erreur") h += '<button type="button" class="btn" data-lf="' + it.i + '">Corriger</button>';
+      return h + "</div></div>";
+    }).join("");
+    var n = LOT.filter(function (it) { return it.etat === "pret" && it.coche; }).length;
+    $("l-save").disabled = !n; $("l-save").textContent = n > 1 ? "Enregistrer les " + n + " bons cochés" : n ? "Enregistrer le bon coché" : "Enregistrer les bons cochés";
+  }
+  function lotCorriger(it) {
+    it.etat = "corrige"; lotRendre();
+    openForm(null); $("p-lot").hidden = true;
+    var f = it.f; f.__page = true; FILEQ = []; FILEN = 0;
+    BON = f; $("s-bon-nom").textContent = f.name; $("s-bon-x").hidden = false; vueBon(URL.createObjectURL(f), f.type, f.name);
+    $("s-ia").hidden = !IA; if (it.c) appliquerBon({ articles: [], doutes: [] }, 1), (function () { var c = it.c; cart.load(c.lines); picker.draw(); formTotal(); $("s-nom").value = c.nom; $("s-prenom").value = c.prenom; $("s-tel").value = c.tel; $("s-eleve").value = c.eleve; if (c.classe) $("s-classe").value = c.classe; if (c.pay) $("s-pay").value = c.pay; $("s-st").value = c.st; $("s-note").value = c.note; iaInfo("Bon " + (it.i + 1) + " du lot : corrigez puis « Enregistrer »." + (c.doutes.length ? "<br>⚠️ À vérifier : " + c.doutes.map(esc).join(" · ") : ""), "warn"); })();
+    else lireAuto();
+  }
+  function lotEnregistrer() {
+    var L = LOT.filter(function (it) { return it.etat === "pret" && it.coche; }); if (!L.length) return;
+    $("l-save").disabled = true; var n = 0;
+    L.reduce(function (p, it) {
+      return p.then(function () {
+        var c = it.c, o = { ref: newPaperRef(), at: new Date().toISOString(), src: "papier", nom: c.nom, prenom: c.prenom, tel: c.tel, eleve: c.eleve, classe: c.classe, pay: c.pay, st: c.st, note: c.note + " · lot", lines: c.lines };
+        lotEtat("Enregistrement " + (++n) + " / " + L.length + "…");
+        return put(o).then(function (ok) {
+          if (!ok) { it.etat = "erreur"; it.err = "non enregistré"; return; }
+          it.etat = "fait"; it.ref = o.ref;
+          return envoyerBon(o.ref, it.f).then(function (pj) { var x = JSON.parse(JSON.stringify(S.orders[o.ref] || o)); x.pj = pj; return put(x); }, function (e) { it.pjErr = (e && e.message) || "erreur"; });
+        }).then(lotRendre);
+      });
+    }, Promise.resolve()).then(function () { lotEtat("✓ " + L.length + " commande" + (L.length > 1 ? "s" : "") + " enregistrée" + (L.length > 1 ? "s" : "") + " avec leur bon.", "ok"); lotRendre(); });
   }
   function choixOption(id, test) { var o = [].find.call($(id).options, function (x) { return x.value && test(x.value); }); if (o) $(id).value = o.value; return !!o; }
-  function appliquerBon(b, nb) {
+  /* Bon lu par l'IA -> champs d'une commande (articles du catalogue, classe, paiement, statut) + liste des points à vérifier. */
+  function bonVersCommande(b) {
     var prix = {}; K.articles.forEach(function (a) { prix[a.n] = a; });
     var lines = (b.articles || []).filter(function (x) { return prix[x.nom] && x.quantite > 0; }).map(function (x) { var a = prix[x.nom]; return { n: a.n, q: x.quantite, p: a.p, u: a.u || 1 }; });
-    cart.load(lines); picker.draw(); formTotal();
-    $("s-nom").value = b.nom || ""; $("s-prenom").value = b.prenom || ""; $("s-tel").value = b.telephone || ""; $("s-eleve").value = b.eleve || "";
-    var doutes = (b.doutes || []).slice(), cl = String(b.classe || "").toUpperCase().replace(/\s+/g, "");
+    var opts = function (id) { return [].map.call($(id).options, function (o) { return o.value; }).filter(Boolean); };
+    var doutes = (b.doutes || []).slice(), cl = String(b.classe || "").toUpperCase().replace(/\s+/g, ""), classe = "";
     if (cl) {
-      var vis = [].filter.call($("s-classe").options, function (o) { return o.value && (o.value.toUpperCase().replace(/\s+/g, "") === cl || o.value.toUpperCase().split(/[\/ -]+/).indexOf(cl) >= 0); });
-      if (vis.length) { $("s-classe").value = vis[0].value; if (vis.length > 1) doutes.push("classe « " + b.classe + " » : plusieurs classes possibles, vérifiez"); }
+      var vis = opts("s-classe").filter(function (v) { return v.toUpperCase().replace(/\s+/g, "") === cl || v.toUpperCase().split(/[\/ -]+/).indexOf(cl) >= 0; });
+      if (vis.length) { classe = vis[0]; if (vis.length > 1) doutes.push("classe « " + b.classe + " » : plusieurs classes possibles, vérifiez"); }
       else doutes.push("classe écrite « " + b.classe + " » introuvable dans la liste");
     }
-    if (b.paiement === "especes") choixOption("s-pay", function (v) { return /esp/i.test(v); });
-    else if (b.paiement === "cheque") choixOption("s-pay", function (v) { return /ch[eè]que/i.test(v); });
+    var pays = opts("s-pay"), pay = pays[0] || "";
+    if (b.paiement === "especes") pay = pays.filter(function (v) { return /esp/i.test(v); })[0] || pay;
+    else if (b.paiement === "cheque") pay = pays.filter(function (v) { return /ch[eè]que/i.test(v); })[0] || pay;
     var stPaye = STATUTS.filter(function (x) { return /pay/i.test(x); })[0];
-    $("s-st").value = b.paye && stPaye ? stPaye : STATUTS[0];
-    var tot = cart.total(), ecrit = parseFloat(String(b.total_ecrit || "").replace(/[^\d,.]/g, "").replace(",", "."));
-    var notes = ["Lu automatiquement" + (b.paye ? ", « payé » mentionné sur le bon" : "")];
-    if (ecrit && Math.abs(ecrit * 100 - tot) > 1) { notes.push("total écrit " + String(b.total_ecrit).trim() + " ≠ articles " + K.eur(tot)); doutes.push("le total écrit sur le bon (" + b.total_ecrit + ") ne correspond pas aux articles (" + K.eur(tot) + ")"); }
+    var tot = lines.reduce(function (t, l) { return t + l.q * l.p; }, 0), ecrit = parseFloat(String(b.total_ecrit || "").replace(/[^\d,.]/g, "").replace(",", "."));
+    var notes = ["Lu automatiquement" + (b.paye ? ", « payé » mentionné sur le bon" : "")], ecart = false;
+    if (ecrit && Math.abs(ecrit * 100 - tot) > 1) { ecart = true; notes.push("total écrit " + String(b.total_ecrit).trim() + " ≠ articles " + K.eur(tot)); doutes.push("le total écrit sur le bon (" + b.total_ecrit + ") ne correspond pas aux articles (" + K.eur(tot) + ")"); }
+    if (!lines.length) doutes.push("aucun article reconnu");
+    return { lines: lines, nom: b.nom || "", prenom: b.prenom || "", tel: b.telephone || "", eleve: b.eleve || "", classe: classe, pay: pay,
+      st: b.paye && stPaye ? stPaye : STATUTS[0], note: notes.join(" · "), doutes: doutes, ecart: ecart, tot: tot };
+  }
+  function appliquerBon(b, nb) {
+    var c = bonVersCommande(b), doutes = c.doutes;
+    cart.load(c.lines); picker.draw(); formTotal();
+    $("s-nom").value = c.nom; $("s-prenom").value = c.prenom; $("s-tel").value = c.tel; $("s-eleve").value = c.eleve;
+    if (c.classe) $("s-classe").value = c.classe; if (c.pay) $("s-pay").value = c.pay; $("s-st").value = c.st; $("s-note").value = c.note;
     if (nb > 1) doutes.push(nb + " bons détectés sur ce fichier : seul le premier est rempli");
-    $("s-note").value = notes.join(" · ");
     iaInfo("✨ Formulaire rempli depuis le bon : <b>vérifiez chaque champ, puis « Enregistrer »</b>." + (doutes.length ? '<br>⚠️ À vérifier : ' + doutes.map(esc).join(" · ") : ""), doutes.length ? "warn" : "ok");
   }
+
   function b64De(blob) { return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(String(r.result).split(",")[1] || ""); }; r.onerror = rej; r.readAsDataURL(blob); }); }
   function envoyerBon(ref, f) {
     return b64De(f).then(function (b) { return window.PELB_API("bonJoindre", [ref, f.name, f.type, b]); });
@@ -650,6 +753,19 @@
     $("b-savex").addEventListener("click", function () { $("p-saisie").hidden = true; S.editRef = null; BON = null; vueBon(""); });
     $("s-bon").addEventListener("change", function () { choisirBon(this.files && this.files[0]); });
     $("s-ia").addEventListener("click", lireAuto);
+    $("b-lot").addEventListener("click", function () { var p = $("p-lot"); p.hidden = !p.hidden; if (!p.hidden) { $("p-saisie").hidden = true; $("p-coller").hidden = true; p.scrollIntoView({ block: "start" }); } });
+    $("l-file").addEventListener("change", function () { lotCharger(this.files); this.value = ""; });
+    $("l-close").addEventListener("click", function () { $("p-lot").hidden = true; });
+    $("l-save").addEventListener("click", lotEnregistrer);
+    $("l-list").addEventListener("change", function (ev) { var c = ev.target.closest("[data-lc]"); if (!c) return; LOT[+c.dataset.lc].coche = c.checked; lotRendre(); });
+    $("l-list").addEventListener("click", function (ev) {
+      var f = ev.target.closest("[data-lf]"); if (f) { lotCorriger(LOT[+f.dataset.lf]); return; }
+      var v = ev.target.closest("[data-lv]"); if (v) { ev.preventDefault(); var it = LOT[+v.dataset.lv]; var m = $("k-bonm"), c = $("k-bonm-c"); $("k-bonm-t").textContent = "Bon " + (it.i + 1) + " du lot"; c.innerHTML = /^image\//.test(it.f.type) ? '<img alt="" src="' + it.url + '">' : '<iframe title="Bon" src="' + it.url + '"></iframe>'; var dl = $("k-bonm-dl"); dl.href = it.url; dl.download = it.f.name; m.hidden = false; }
+    });
+    (function verifIA(n) {
+      if (!bonApi()) { if (n < 60) setTimeout(function () { verifIA(n + 1); }, 1000); return; }
+      window.PELB_API("bonIAEtat", []).then(function (r) { IA = !!(r && r.actif); $("b-lot").hidden = !IA; }, function () {});
+    })(0);
     $("s-bon-x").addEventListener("click", function () { FILEQ = []; FILEN = 0; $("s-ia").hidden = true; iaInfo("");  BON = null; $("s-bon").value = ""; $("s-bon-nom").textContent = ""; this.hidden = true; vueBon(""); });
     $("k-bonm-x").addEventListener("click", function () { $("k-bonm").hidden = true; });
     $("k-bonm").addEventListener("click", function (ev) { if (ev.target === this) this.hidden = true; });

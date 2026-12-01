@@ -208,3 +208,13 @@ details ul{margin:8px 0 0;padding-left:18px}details li{margin:4px 0}
 #k-bonm-c iframe{width:100%;height:78vh;border:0}
 .k-ia{flex-basis:100%;margin:6px 0 0;padding:8px 10px;border-radius:10px;font-size:13.5px;background:#eef2ff;color:#2b3f8f}
 .k-ia.ok{background:#e3f6ea;color:#11592c}.k-ia.warn{background:#fff4e0;color:#7a4a00}
+/* ── Lot de bons ── */
+.l-row{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px;border:1px solid var(--line,#e3dccb);border-radius:12px;margin:8px 0;background:#fff}
+.l-row.done{background:#f1faf4;border-color:#b9e2c6}
+.l-vig{display:block;width:72px;height:96px;border-radius:8px;overflow:hidden;border:1px solid var(--line,#e3dccb);background:#f6f3ee;text-align:center;line-height:96px;font-weight:800;color:#8a7a68;text-decoration:none}
+.l-vig img{width:100%;height:100%;object-fit:cover;object-position:top}
+.l-txt{font-size:14px;line-height:1.45}.l-art{color:#444;margin-top:2px}.l-warn{color:#7a4a00;background:#fff4e0;border-radius:8px;padding:3px 8px;margin-top:4px;font-size:13px}
+.l-ok{color:#11592c;font-weight:700;margin-top:4px}.l-ko{color:#a31d1d;font-weight:700}
+.l-act{display:flex;flex-direction:column;gap:6px;align-items:flex-end;font-weight:700;font-size:14px}
+@media(max-width:640px){.l-row{grid-template-columns:56px minmax(0,1fr)}.l-act{grid-column:1/-1;flex-direction:row;justify-content:flex-end}.l-vig{width:56px;height:76px}}
+.l-act label{display:flex;align-items:center;gap:6px;cursor:pointer}.l-act input[type=checkbox]{width:20px;height:20px;min-height:0;margin:0;accent-color:#2f5bd3}

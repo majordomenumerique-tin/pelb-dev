@@ -7,9 +7,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" href="../icone.png">
-<link rel="stylesheet" href="kit.css?v=1796086175">
+<link rel="stylesheet" href="kit.css?v=1796087374">
 <meta name="robots" content="noindex,nofollow">
-<meta name="version" content="2026-12-01 01:49">
+<meta name="version" content="2026-12-01 02:09">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icone.png">
 <meta name="theme-color" content="#1a2f6e">
@@ -39,6 +39,7 @@
     <div class="acts main" id="k-main">
       <button type="button" class="btn pri" id="b-coller">Coller une commande WhatsApp</button>
       <button type="button" class="btn" id="b-saisie">Saisir un bon papier</button>
+      <button type="button" class="btn" id="b-lot" hidden>📚 Saisir un lot de bons</button>
     </div>
 
     <div class="panel" id="p-coller" hidden>
@@ -79,6 +80,15 @@
       </div>
       <p class="err" id="s-err" role="alert"></p>
       <div class="acts"><button type="button" class="btn pri" id="b-save">Enregistrer</button><button type="button" class="btn" id="b-savex">Fermer</button></div>
+    </div>
+
+    <div class="panel" id="p-lot" hidden>
+      <h2>Saisir un lot de bons</h2>
+      <p class="hint">Chargez le PDF d’une classe (un bon par page) ou plusieurs photos. Chaque bon est lu automatiquement ; vérifiez la liste, décochez ce qui ne doit pas être enregistré ou corrigez-le, puis « Enregistrer ». Chaque commande garde son bon (📎).</p>
+      <div class="acts"><label class="btn pri" for="l-file">📚 Choisir le PDF ou les photos</label><input type="file" id="l-file" accept="application/pdf,image/*" multiple hidden></div>
+      <p class="k-ia" id="l-etat" hidden></p>
+      <div id="l-list"></div>
+      <div class="acts" id="l-acts" hidden><button type="button" class="btn pri" id="l-save" disabled>Enregistrer les bons cochés</button><button type="button" class="btn" id="l-close">Fermer</button></div>
     </div>
 
     <div class="tools">
@@ -145,16 +155,16 @@
 </main>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="../conf.js?v=1796086175"></script>
-<script src="../applique.js?v=1796086175"></script>
-<script src="config.js?v=1796086175"></script>
+<script src="../conf.js?v=1796087374"></script>
+<script src="../applique.js?v=1796087374"></script>
+<script src="config.js?v=1796087374"></script>
 <script>window.ACCES={titre:"PELB – Suivi des commandes",sous:(window.KIT_CONFIG.vente.titre||"")+" · réservé aux organisateurs",logo:"../logo.png",voirApp:"../",lire:["O:"+KIT_CONFIG.vente.code+"/","V:","C:contacts/"],ns:{orders:"O:"+KIT_CONFIG.vente.code+"/",vente:"V:"+KIT_CONFIG.vente.code+"/"},barre:".top-in",avant:function(d,me){var V="V:"+KIT_CONFIG.vente.code+"/",c=d[V+"catalogue"],L={};window.KIT_CATALOGUE_ORIGINE=KIT_CONFIG.catalogue;if(c&&Array.isArray(c.catalogue)&&c.catalogue.length){KIT_CONFIG.catalogue=c.catalogue;window.KIT_CATALOGUE_MODIFIE=c.maj||true}if(d[V+"config"]&&window.PELB_APPLIQUE)PELB_APPLIQUE(KIT_CONFIG,d[V+"config"]);if(KIT_CONFIG.dynamique)KIT_CONFIG.liens={commande:"../vente/?v="+KIT_CONFIG.vente.code};Object.keys(d).forEach(function(k){var m=/^V:([A-Z]{2,6})\/(config|reglages)$/.exec(k);if(m){L[m[1]]=L[m[1]]||{};L[m[1]][m[2]]=d[k]}});window.PELB_VENTES=L;window.PELB_MOI=me;document.title=(KIT_CONFIG.vente.emoji?KIT_CONFIG.vente.emoji+" ":"")+KIT_CONFIG.vente.titre+" – Suivi des commandes"}};</script>
-<script src="../acces.js?v=1796086175"></script>
-<script type="text/plain" data-app data-src="core.js?v=1796086175"></script>
-<script type="text/plain" data-app data-src="suivi.js?v=1796086175"></script>
-<script type="text/plain" data-app data-src="../vente.js?v=1796086175"></script>
-<script type="text/plain" data-app data-src="../catalogue.js?v=1796086175"></script>
-<script type="text/plain" data-app data-src="../ventes.js?v=1796086175"></script>
+<script src="../acces.js?v=1796087374"></script>
+<script type="text/plain" data-app data-src="core.js?v=1796087374"></script>
+<script type="text/plain" data-app data-src="suivi.js?v=1796087374"></script>
+<script type="text/plain" data-app data-src="../vente.js?v=1796087374"></script>
+<script type="text/plain" data-app data-src="../catalogue.js?v=1796087374"></script>
+<script type="text/plain" data-app data-src="../ventes.js?v=1796087374"></script>
 <div class="k-modal" id="k-bonm" hidden role="dialog" aria-modal="true" aria-label="Bon de commande reçu"><div class="k-modal-in"><div class="k-modal-h"><b id="k-bonm-t">Bon de commande</b><span><a class="btn" id="k-bonm-dl" download>Télécharger</a><button type="button" class="btn" id="k-bonm-x">Fermer</button></span></div><div id="k-bonm-c"></div></div></div>
 <div id="dev-bandeau" style="position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#c2410c;color:#fff;font:700 13px Nunito,Arial,sans-serif;text-align:center;padding:6px 10px;box-shadow:0 -2px 8px rgba(0,0,0,.25)">🧪 VERSION DE TEST — données de test, séparées du vrai PELB · ne pas diffuser</div><script>document.title="[TEST] "+document.title;document.documentElement.style.paddingBottom="34px"</script>
 </body>
