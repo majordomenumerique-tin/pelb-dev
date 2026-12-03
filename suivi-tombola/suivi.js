@@ -291,11 +291,11 @@
         c.maj = new Date().toISOString(); B[k] = c; ops.push({ k: k, v: c });
       }
     });
-    if (!ops.length) { contactsSync(); return; }
+    if (!ops.length) return;
     SYNC_EN = true;
     var lots = []; for (var i = 0; i < ops.length; i += 100) lots.push(ops.slice(i, i + 100));
     lots.reduce(function (p, L) { return p.then(function () { return window.PELB_API("ecrireLot", [L]); }); }, Promise.resolve())
-      .then(function () { SYNC_EN = false; if (S.tab === "contacts") renderContacts(); contactsSync(); }, function () { SYNC_EN = false; });
+      .then(function () { SYNC_EN = false; if (S.tab === "contacts") renderContacts(); }, function () { SYNC_EN = false; });
   }
   function contactsListe() {
     var B = window.PELB_CLIENTS || {};
@@ -311,7 +311,7 @@
   function basculer(k, on) {
     var c = window.PELB_CLIENTS[k]; if (!c) return;
     var v = JSON.parse(JSON.stringify(c)); delete v.__k; v.resp = on ? "true" : "";
-    window.PELB_API("ecrireLot", [[{ k: k, v: v }]]).then(function () { window.PELB_CLIENTS[k] = v; renderContacts(); toast(on ? "Contact réservé aux Responsables" : "Contact visible par l’équipe"); contactsSync(); }, function (e) { toast(e && e.message || "Échec"); });
+    window.PELB_API("ecrireLot", [[{ k: k, v: v }]]).then(function () { window.PELB_CLIENTS[k] = v; renderContacts(); toast(on ? "Contact réservé aux Responsables" : "Contact visible par l’équipe"); }, function (e) { toast(e && e.message || "Échec"); });
   }
   function renderContacts() {
     renderLock();
