@@ -7,9 +7,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" href="../icone.png">
-<link rel="stylesheet" href="kit.css?v=1796311143">
+<link rel="stylesheet" href="kit.css?v=1796317347">
 <meta name="robots" content="noindex,nofollow">
-<meta name="version" content="2026-12-03 16:19">
+<meta name="version" content="2026-12-03 18:02">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../icone.png">
 <meta name="theme-color" content="#1a2f6e">
@@ -119,9 +119,10 @@
   <section id="tab-contacts" hidden>
     <div class="panel">
       <h2>Base de contacts des familles</h2>
-      <p class="hint">Toutes les personnes qui ont commandé, toutes ventes confondues. La base se complète toute seule à chaque commande (sans doublon : même téléphone, même e-mail ou même nom et élève). Réservée aux organisateurs et responsables.</p>
+      <p class="hint">Toutes les personnes qui ont commandé, toutes ventes confondues. La base se complète toute seule à chaque commande (sans doublon : même téléphone, même e-mail ou même nom et élève). Réservée aux organisateurs et responsables. Elle alimente aussi automatiquement les Coordonnées de l’Outil PELB (sans doublon).</p>
       <div class="tools"><input type="search" id="ct-q" placeholder="Rechercher un nom, un élève, un téléphone…" aria-label="Rechercher un contact"></div>
       <div class="acts"><button type="button" class="btn" id="ct-xlsx">Exporter les contacts (Excel)</button></div>
+      <div id="ct-lock"></div>
       <div id="ct-list"></div>
     </div>
   </section>
@@ -171,18 +172,18 @@
 </main>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="../conf.js?v=1796311143"></script>
-<script src="../applique.js?v=1796311143"></script>
-<script src="config.js?v=1796311143"></script>
-<script>window.ACCES={titre:"PELB – Suivi des commandes",sous:(window.KIT_CONFIG.vente.titre||"")+" · réservé aux organisateurs",logo:"../logo.png",voirApp:"../",lire:["O:"+KIT_CONFIG.vente.code+"/","V:","C:contacts/","C:clients/"],ns:{orders:"O:"+KIT_CONFIG.vente.code+"/",vente:"V:"+KIT_CONFIG.vente.code+"/"},barre:".top-in",avant:function(d,me){window.PELB_CLIENTS={};Object.keys(d).forEach(function(k){if(k.indexOf("C:clients/")===0&&d[k])window.PELB_CLIENTS[k]=typeof d[k]==="string"?JSON.parse(d[k]):d[k];});var V="V:"+KIT_CONFIG.vente.code+"/",c=d[V+"catalogue"],L={};window.KIT_CATALOGUE_ORIGINE=KIT_CONFIG.catalogue;if(c&&Array.isArray(c.catalogue)&&c.catalogue.length){KIT_CONFIG.catalogue=c.catalogue;window.KIT_CATALOGUE_MODIFIE=c.maj||true}if(d[V+"config"]&&window.PELB_APPLIQUE)PELB_APPLIQUE(KIT_CONFIG,d[V+"config"]);if(KIT_CONFIG.dynamique)KIT_CONFIG.liens={commande:"../vente/?v="+KIT_CONFIG.vente.code};Object.keys(d).forEach(function(k){var m=/^V:([A-Z]{2,6})\/(config|reglages)$/.exec(k);if(m){L[m[1]]=L[m[1]]||{};L[m[1]][m[2]]=d[k]}});window.PELB_VENTES=L;window.PELB_MOI=me;document.title=(KIT_CONFIG.vente.emoji?KIT_CONFIG.vente.emoji+" ":"")+KIT_CONFIG.vente.titre+" – Suivi des commandes"}};</script>
-<script src="../acces.js?v=1796311143"></script>
-<script type="text/plain" data-app data-src="core.js?v=1796311143"></script>
-<script type="text/plain" data-app data-src="suivi.js?v=1796311143"></script>
-<script type="text/plain" data-app data-src="../vente.js?v=1796311143"></script>
-<script type="text/plain" data-app data-src="../catalogue.js?v=1796311143"></script>
-<script type="text/plain" data-app data-src="../ventes.js?v=1796311143"></script>
+<script src="../conf.js?v=1796317347"></script>
+<script src="../applique.js?v=1796317347"></script>
+<script src="config.js?v=1796317347"></script>
+<script>window.ACCES={titre:"PELB – Suivi des commandes",sous:(window.KIT_CONFIG.vente.titre||"")+" · réservé aux organisateurs",logo:"../logo.png",voirApp:"../",lire:["O:"+KIT_CONFIG.vente.code+"/","V:","C:contacts/","C:clients/"],ns:{orders:"O:"+KIT_CONFIG.vente.code+"/",vente:"V:"+KIT_CONFIG.vente.code+"/"},barre:".top-in",avant:function(d,me){window.PELB_ROLE=me&&me.role;window.PELB_CLIENTS={};window.PELB_CONTACTS={};window.PELB_CLIENTS_ACC=null;Object.keys(d).forEach(function(k){var v=d[k];if(!v)return;if(typeof v==="string")v=JSON.parse(v);if(k==="C:clients/_acces")window.PELB_CLIENTS_ACC=v;else if(k.indexOf("C:clients/")===0)window.PELB_CLIENTS[k]=v;else if(k.indexOf("C:contacts/")===0&&k!=="C:contacts/_acces")window.PELB_CONTACTS[k]=v;});var V="V:"+KIT_CONFIG.vente.code+"/",c=d[V+"catalogue"],L={};window.KIT_CATALOGUE_ORIGINE=KIT_CONFIG.catalogue;if(c&&Array.isArray(c.catalogue)&&c.catalogue.length){KIT_CONFIG.catalogue=c.catalogue;window.KIT_CATALOGUE_MODIFIE=c.maj||true}if(d[V+"config"]&&window.PELB_APPLIQUE)PELB_APPLIQUE(KIT_CONFIG,d[V+"config"]);if(KIT_CONFIG.dynamique)KIT_CONFIG.liens={commande:"../vente/?v="+KIT_CONFIG.vente.code};Object.keys(d).forEach(function(k){var m=/^V:([A-Z]{2,6})\/(config|reglages)$/.exec(k);if(m){L[m[1]]=L[m[1]]||{};L[m[1]][m[2]]=d[k]}});window.PELB_VENTES=L;window.PELB_MOI=me;document.title=(KIT_CONFIG.vente.emoji?KIT_CONFIG.vente.emoji+" ":"")+KIT_CONFIG.vente.titre+" – Suivi des commandes"}};</script>
+<script src="../acces.js?v=1796317347"></script>
+<script type="text/plain" data-app data-src="core.js?v=1796317347"></script>
+<script type="text/plain" data-app data-src="suivi.js?v=1796317347"></script>
+<script type="text/plain" data-app data-src="../vente.js?v=1796317347"></script>
+<script type="text/plain" data-app data-src="../catalogue.js?v=1796317347"></script>
+<script type="text/plain" data-app data-src="../ventes.js?v=1796317347"></script>
 <div class="k-modal" id="k-bonm" hidden role="dialog" aria-modal="true" aria-label="Bon de commande reçu"><div class="k-modal-in"><div class="k-modal-h"><b id="k-bonm-t">Bon de commande</b><span><a class="btn" id="k-bonm-dl" download>Télécharger</a><button type="button" class="btn" id="k-bonm-x">Fermer</button></span></div><div id="k-bonm-c"></div></div></div>
 <div id="dev-bandeau" style="position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#c2410c;color:#fff;font:700 13px Nunito,Arial,sans-serif;text-align:center;padding:6px 10px;box-shadow:0 -2px 8px rgba(0,0,0,.25)">🧪 VERSION DE TEST — données de test, séparées du vrai PELB · ne pas diffuser</div><script>document.title="[TEST] "+document.title;document.documentElement.style.paddingBottom="34px"</script>
-<script src="../installer.js?v=1796311143" data-racine="../" data-nom="PELB"></script>
+<script src="../installer.js?v=1796317347" data-racine="../" data-nom="PELB"></script>
 </body>
 </html>

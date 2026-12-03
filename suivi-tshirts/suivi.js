@@ -277,6 +277,7 @@
     return ks.filter(function (k) { var c = B[k]; return t && normTel(c.tel) === t; })[0] || ks.filter(function (k) { var c = B[k]; return m && String(c.mail || "").toLowerCase() === m; })[0] ||
       ks.filter(function (k) { var c = B[k]; return n && normTxt((c.nom || "") + " " + (c.prenom || "")) === n && (c.eleves || []).some(function (x) { return e.indexOf(normTxt(x)) >= 0; }); })[0] || null;
   }
+  var DEJA = {};
   function clientsSync() {
     if (SYNC_EN) return; var B = window.PELB_CLIENTS || (window.PELB_CLIENTS = {}), ops = [];
     clientsDeLaVente().forEach(function (g) {
@@ -285,27 +286,74 @@
       g.eleves.forEach(function (x) { if (c.eleves.indexOf(x) < 0) c.eleves.push(x); }); g.classes.forEach(function (x) { if (c.classes.indexOf(x) < 0) c.classes.push(x); });
       c.ventes = c.ventes || {}; c.ventes[VCODE] = { titre: K.titre(), cmds: g.cmds.map(function (o) { return o.ref; }), total: g.tot };
       var a = JSON.stringify(Object.assign({}, old || {}, { maj: "" })), b = JSON.stringify(Object.assign({}, c, { maj: "" }));
-      if (a !== b) { c.maj = new Date().toISOString(); B[k] = c; ops.push({ k: k, v: c }); }
+      if (a !== b) {
+        if (window.PELB_ROLE !== "responsable") { if (DEJA[k] === b) return; DEJA[k] = b; c.maj = new Date().toISOString(); ops.push({ k: k, v: c }); return; }   /* hors Responsables : pas de copie locale (une fiche 🔒 reste invisible) */
+        c.maj = new Date().toISOString(); B[k] = c; ops.push({ k: k, v: c });
+      }
     });
-    if (!ops.length) return;
+    if (!ops.length) { contactsSync(); return; }
     SYNC_EN = true;
     var lots = []; for (var i = 0; i < ops.length; i += 100) lots.push(ops.slice(i, i + 100));
     lots.reduce(function (p, L) { return p.then(function () { return window.PELB_API("ecrireLot", [L]); }); }, Promise.resolve())
-      .then(function () { SYNC_EN = false; if (S.tab === "contacts") renderContacts(); }, function () { SYNC_EN = false; });
+      .then(function () { SYNC_EN = false; if (S.tab === "contacts") renderContacts(); contactsSync(); }, function () { SYNC_EN = false; });
   }
   function contactsListe() {
     var B = window.PELB_CLIENTS || {};
     return Object.keys(B).map(function (k) { var c = B[k]; c.__k = k; return c; }).sort(function (a, b) { return ((a.nom || "") + (a.eleves || [""])[0]).localeCompare((b.nom || "") + (b.eleves || [""])[0]); });
   }
+  var estResp = function () { return window.PELB_ROLE === "responsable"; };
+  var verrouille = function (c) { return c && /^(true|1)$/.test(String(c.resp)); };
+  function renderLock() {
+    var box = $("ct-lock"); if (!box) return;
+    var on = verrouille(window.PELB_CLIENTS_ACC);
+    box.innerHTML = estResp() ? '<label class="ct-acc"><input type="checkbox" id="ct-acc"' + (on ? " checked" : "") + '> 🔒 Base de contacts visible uniquement par les Responsables</label><p class="hint">Fiche par fiche : bouton 🔒 sur chaque contact. Les fiches verrouillées n’apparaissent pas pour les organisateurs.</p>' : "";
+  }
+  function basculer(k, on) {
+    var c = window.PELB_CLIENTS[k]; if (!c) return;
+    var v = JSON.parse(JSON.stringify(c)); delete v.__k; v.resp = on ? "true" : "";
+    window.PELB_API("ecrireLot", [[{ k: k, v: v }]]).then(function () { window.PELB_CLIENTS[k] = v; renderContacts(); toast(on ? "Contact réservé aux Responsables" : "Contact visible par l’équipe"); contactsSync(); }, function (e) { toast(e && e.message || "Échec"); });
+  }
   function renderContacts() {
+    renderLock();
     var q = normTxt($("ct-q").value), L = contactsListe().filter(function (c) { return !q || normTxt([c.nom, c.prenom, c.tel, c.mail].concat(c.eleves || [], c.classes || []).join(" ")).indexOf(q) >= 0; });
     $("ct-list").innerHTML = '<p class="hint">' + L.length + " contact" + (L.length > 1 ? "s" : "") + (q ? " trouvé" + (L.length > 1 ? "s" : "") : " dans la base") + "</p>" + '<div class="cl-list">' + L.map(function (c) {
       var vs = Object.keys(c.ventes || {}).map(function (v) { return c.ventes[v].titre || v; });
-      return '<div class="cl-row"><div class="cl-txt"><b>' + esc(((c.nom || "").toUpperCase() + " " + (c.prenom || "")).trim() || (c.eleves || [])[0] || "Sans nom") + "</b>" +
+      return '<div class="cl-row"><div class="cl-txt"><b>' + esc(((c.nom || "").toUpperCase() + " " + (c.prenom || "")).trim() || (c.eleves || [])[0] || "Sans nom") + (verrouille(c) ? " 🔒" : "") + "</b>" +
         ((c.eleves || []).length ? " · élève : " + esc(c.eleves.join(", ")) : "") + ((c.classes || []).length ? " · " + esc(c.classes.join(", ")) : "") +
         '<div class="cl-meta">' + [c.tel ? '<a href="tel:+' + esc(K.telIntl(c.tel)) + '">' + esc(c.tel) + "</a>" : "", c.mail ? '<a href="mailto:' + esc(c.mail) + '">' + esc(c.mail) + "</a>" : "", vs.length ? "ventes : " + esc(vs.join(", ")) : ""].filter(Boolean).join(" · ") + "</div></div>" +
-        '<div class="cl-acts">' + (K.telOk(c.tel) ? '<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/' + esc(K.telIntl(c.tel)) + '">WhatsApp</a><a class="btn" href="sms:+' + esc(K.telIntl(c.tel)) + '">SMS</a>' : "") + (c.mail ? '<a class="btn" href="mailto:' + esc(c.mail) + '">Mail</a>' : "") + "</div></div>";
+        '<div class="cl-acts">' + (K.telOk(c.tel) ? '<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/' + esc(K.telIntl(c.tel)) + '">WhatsApp</a><a class="btn" href="sms:+' + esc(K.telIntl(c.tel)) + '">SMS</a>' : "") + (c.mail ? '<a class="btn" href="mailto:' + esc(c.mail) + '">Mail</a>' : "") + (estResp() ? '<button type="button" class="btn" data-lock="' + esc(c.__k) + '" title="' + (verrouille(c) ? "Rendre visible à l’équipe" : "Réserver aux Responsables") + '">' + (verrouille(c) ? "🔓 Déverrouiller" : "🔒 Responsables") + "</button>" : "") + "</div></div>";
     }).join("") + "</div>";
+  }
+  /* Coordonnées de l'Outil PELB : ajout automatique des familles clientes (toutes ventes), sans doublon ; réservé aux Responsables (seuls à écrire les coordonnées). */
+  var CSYNC = false;
+  function contactsSync() {
+    if (CSYNC || !estResp() || typeof window.PELB_API !== "function") return;
+    var B = window.PELB_CLIENTS || {}, CT = window.PELB_CONTACTS || (window.PELB_CONTACTS = {}), ops = [];
+    var ord = Math.max.apply(null, [0].concat(Object.keys(CT).map(function (k) { return Number(CT[k].ord) || 0; })));
+    Object.keys(B).forEach(function (k) {
+      var c = B[k]; if (!c) return;
+      var t = normTel(c.tel), m = String(c.mail || "").trim().toLowerCase(), n = normTxt((c.nom || "") + " " + (c.prenom || "")), els = (c.eleves || []).map(normTxt);
+      var ks = Object.keys(CT), hit = ks.filter(function (x) { return t && normTel(CT[x].tel) === t; })[0] || ks.filter(function (x) { return m && String(CT[x].mail || "").trim().toLowerCase() === m; })[0] ||
+        ks.filter(function (x) { var o = CT[x]; return n && normTxt((o.nom || "") + " " + (o.prenom || "")) === n && els.some(function (e) { return e && normTxt(o.eleve).indexOf(e) >= 0; }); })[0];
+      var eleve = (c.eleves || []).join(", "), classe = (c.classes || []).join(", ");
+      if (hit) {
+        var o = CT[hit], v = JSON.parse(JSON.stringify(o)), ch = false;
+        [["tel", c.tel], ["mail", c.mail], ["eleve", eleve], ["classe", classe], ["prenom", c.prenom], ["nom", c.nom]].forEach(function (p) { if (!String(v[p[0]] || "").trim() && p[1]) { v[p[0]] = String(p[1]); ch = true; } });
+        if (verrouille(c) && !verrouille(v)) { v.resp = "true"; ch = true; }
+        if (ch) { CT[hit] = v; ops.push({ k: hit, v: v }); }
+      } else {
+        if (!t && !m) return;   /* sans téléphone ni e-mail : rien d'utile à ajouter */
+        var id = "C:contacts/cl-" + k.slice(10).replace(/[^a-z0-9-]/gi, "").slice(0, 40);
+        if (CT[id]) return;
+        var nv = { nom: String(c.nom || ""), prenom: String(c.prenom || ""), eleve: eleve, classe: classe, tel: String(c.tel || ""), mail: String(c.mail || ""), role: "Parent (commande)", resp: verrouille(c) ? "true" : "", ord: ++ord };
+        CT[id] = nv; ops.push({ k: id, v: nv });
+      }
+    });
+    if (!ops.length) return;
+    CSYNC = true;
+    var lots = []; for (var i = 0; i < ops.length; i += 100) lots.push(ops.slice(i, i + 100));
+    lots.reduce(function (p, L) { return p.then(function () { return window.PELB_API("ecrireLot", [L]); }); }, Promise.resolve())
+      .then(function () { CSYNC = false; }, function () { CSYNC = false; });
   }
   function exporterContacts() {
     var L = contactsListe();
@@ -861,6 +909,9 @@
     $("s-ia").addEventListener("click", lireAuto);
     $("ct-q").addEventListener("input", renderContacts);
     $("ct-xlsx").addEventListener("click", exporterContacts);
+    $("ct-list").addEventListener("click", function (ev) { var b = ev.target.closest("[data-lock]"); if (!b) return; var c = window.PELB_CLIENTS[b.dataset.lock]; basculer(b.dataset.lock, !verrouille(c)); });
+    $("ct-lock").addEventListener("change", function (ev) { if (ev.target.id !== "ct-acc") return; var on = ev.target.checked;
+      window.PELB_API("ecrireLot", [[{ k: "C:clients/_acces", v: { resp: on ? "true" : "" } }]]).then(function () { window.PELB_CLIENTS_ACC = { resp: on ? "true" : "" }; toast(on ? "Base de contacts réservée aux Responsables" : "Base de contacts visible par les organisateurs"); }, function (e) { ev.target.checked = !on; toast(e && e.message || "Échec"); }); });
     $("b-lot").addEventListener("click", function () { var p = $("p-lot"); p.hidden = !p.hidden; if (!p.hidden) { $("p-saisie").hidden = true; $("p-coller").hidden = true; p.scrollIntoView({ block: "start" }); } });
     $("l-file").addEventListener("change", function () { lotCharger(this.files); this.value = ""; });
     $("l-close").addEventListener("click", function () { $("p-lot").hidden = true; });
