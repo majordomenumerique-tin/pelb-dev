@@ -96,7 +96,7 @@ textarea:focus,button:focus-visible,a:focus-visible,input:focus-visible{outline:
 .pbtn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:12px;border:0;font:800 15.5px Nunito,sans-serif;color:#fff;text-decoration:none;cursor:pointer;padding:0 12px;text-align:center;line-height:1.15}
 .pbtn.wa{background:#1fa855}.pbtn.wa:hover{background:#178f47}.pbtn.orgb{background:var(--deep)}.pbtn.orgb:hover,.pbtn.orgb.on{background:#10204f}
 .pbtn.sms{background:var(--card);color:var(--ink);border:1.5px solid var(--blue)}.pbtn.sms:hover{color:var(--blue)}
-.asec{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.asec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.lastsent{font-size:12.5px;color:var(--mut);margin:4px 0 0}.asec a.sbtn{text-decoration:none}.env{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}.env .sbtn{flex-direction:column;gap:2px;padding:6px 4px;min-height:56px;white-space:normal;text-align:center;line-height:1.15;font-size:13.5px;text-decoration:none}.env .sbtn.wide{grid-column:1/-1;flex-direction:row;min-height:44px;gap:8px}.env .sbtn.on{background:#e8f7ee;border-color:#25d366}.env-st{font-size:12.5px;color:var(--mut);margin:4px 0 0}.schedbox{background:var(--bg);border-radius:10px;padding:8px;margin-top:6px}.schedbox label{display:flex;flex-direction:column;font-size:13px;gap:4px;font-weight:700}.schedbox input{min-height:40px;border-radius:8px;border:1px solid var(--line);padding:0 8px;font:15px Nunito,sans-serif}.schedbox .env{margin-top:6px}.csbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.csbar .cacc{font-size:13.5px;display:flex;gap:6px;align-items:center;font-weight:600;color:var(--mut)}.csbar .cacc input{width:18px;height:18px}.ct .csel{display:inline-flex;margin-right:8px;vertical-align:middle}.ct .csel input{width:20px;height:20px}.ct.sel{outline:2px solid #25d366}.cform .chk{display:flex;gap:8px;align-items:center;flex-direction:row}.cform .chk input{width:20px;height:20px;min-height:0}.bulkov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:16px}.bulkov[hidden]{display:none}.bulkbox{background:var(--card,#fff);color:var(--ink);border-radius:14px;max-width:560px;width:100%;padding:14px;display:flex;flex-direction:column;gap:10px}.bulkbox textarea{width:100%;min-height:120px;box-sizing:border-box;border-radius:10px;border:1px solid var(--line);padding:8px;font:15px Nunito,sans-serif}.bulkbox .bkhead{display:flex;justify-content:space-between;align-items:center;gap:8px}.bulkbox h3{margin:0;font-size:17px}.bkdest{border:1px solid var(--line,#ddd);border-radius:10px;display:flex;flex-direction:column;gap:8px;font-size:14px;padding:10px}.bkdest input[type=search]{width:100%;box-sizing:border-box;min-height:40px;border-radius:8px;border:1px solid var(--line);padding:0 10px;font:15px Nunito,sans-serif}.bkacts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bkacts .sbtn{min-height:46px;font-size:15px;text-decoration:none}.bkacts .sbtn.pri{background:#1f3c88;color:#fff;border-color:#1f3c88}.bkline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.bklist{max-height:300px;overflow:auto;display:flex;flex-direction:column;gap:2px}.bkc{display:flex;gap:10px;align-items:center;padding:6px 4px;border-bottom:1px solid var(--bg)}.bkc input{width:22px;height:22px;flex:none}.bkc small{color:var(--mut)}.gchip{border:1px solid var(--line,#ccd);background:var(--card,#fff);color:var(--ink);border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px;cursor:pointer}.gchip.on{background:#1f3c88;color:#fff;border-color:#1f3c88}.bkcats{display:flex;flex-wrap:wrap;gap:6px}
 .sbtn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 14px Nunito,sans-serif;cursor:pointer;text-align:center;line-height:1.15;position:relative}
 .sbtn:hover{border-color:var(--blue);color:var(--blue)}.sbtn.on{background:light-dark(#e8eefc,#16245a);border-color:var(--blue);color:var(--blue)}
 .vbtns .sbtn{font-size:11.5px;min-height:28px;padding:0 4px;gap:4px;border-radius:8px;letter-spacing:-.1px}.vbtns .sbtn svg{width:14px;height:14px}
@@ -203,7 +203,7 @@ html{scroll-padding-top:72px}
 @media(max-width:760px){.bgrid{grid-template-columns:1fr}}
 input.auto{background:#eef6ee!important;color:#1d5b2a;font-weight:700}
 </style><meta name="robots" content="noindex,nofollow">
-<meta name="version" content="2026-12-02 13:47">
+<meta name="version" content="2026-12-03 16:19">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1a2f6e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -242,7 +242,7 @@ input.auto{background:#eef6ee!important;color:#1d5b2a;font-weight:700}
 <div class="ohead"><div><h2>Coordonnées des parents 2026-2027</h2><p class="fsub">La base des parents, à ajouter dans votre téléphone en un appui. Le crayon corrige une fiche, la corbeille la supprime ; les changements valent pour toute l'équipe.</p></div>
 <div class="acts"><button class="btn pri" id="ctadd">+ Ajouter un contact</button><button class="btn" id="vcfall">Tout ajouter au téléphone (.vcf)</button><button class="btn" id="cpall">Copier la liste</button></div></div>
 <div class="bar" id="ctbar"><span class="count" id="ctcount" style="order:9"></span><input id="ctq" type="search" placeholder="Rechercher un nom, un élève…" aria-label="Rechercher un contact"></div>
-<div id="ctlist" class="ctlist"></div>
+<div id="csbar" class="csbar"></div><div id="ctlist" class="ctlist"></div>
 </div></section>
 <section class="band org alt" id="notes"><div class="wrap">
 <div class="ohead"><div><h2>Notes de l'équipe</h2><p class="fsub" id="nmode">Chargement des notes…</p></div><div class="acts"><button class="btn pri" id="nadd">+ Ajouter une zone</button></div></div>
@@ -257,9 +257,9 @@ input.auto{background:#eef6ee!important;color:#1d5b2a;font-weight:700}
 </div>
 <div id="orgview" hidden></div>
 <div class="toast" id="toast" role="status"></div>
-<script src="conf.js?v=1796215645"></script>
+<script src="conf.js?v=1796311143"></script>
 <script>window.ACCES={titre:"PELB",sous:"Parents d’élèves de l’école Louise de Bettignies · Parmain",logo:(document.querySelector(".brand img")||{}).src||"",lire:["L:","C:","V:","O:","P:"],infos:"infos/",voirInfos:"infos/",sync:["pelb-msg-v1","pelb-jalons-v1"],barre:".navin",avant:function(d){var C={},V={};Object.keys(d).forEach(function(k){var m=/^O:([A-Z]{2,6})\/(.+)$/.exec(k);if(m)(C[m[1]]=C[m[1]]||[]).push(d[k]);m=/^V:([A-Z]{2,6})\//.exec(k);if(m)V[m[1]]=1});window.PELB_CMD=C;window.PELB_VCODES=V;var P={};Object.keys(d).forEach(function(k){if(k.indexOf("P:")===0)P[k]=JSON.stringify(d[k])});window.PELB_PUB=P},avantDe:".navin a.chip[href$=frise]"};</script>
-<script src="acces.js?v=1796215645"></script>
+<script src="acces.js?v=1796311143"></script>
 <script type="text/plain" data-app>
 const SITE=location.href.replace(/[#?].*$/,"").replace(/[^\/]*$/,"");
 /* === Bons de commande en ligne et fichiers de suivi (kit « Bon de commande ») ===
@@ -327,6 +327,81 @@ function store(name,defs,onChange){
  return s;}
 function twoStep(b,label,fn){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Confirmer ?';setTimeout(()=>{if(b.isConnected){b.dataset.ok='';b.textContent=label;}},5000);return;}fn();}
 
+/* === Envois (repris de l'ASVO) : SMS groupés, barre d'envoi des notes et des lettres === */
+const p2e=n=>String(n).padStart(2,'0');
+const digitsE=t=>String(t||'').replace(/[^\d+]/g,'');
+const okTelE=t=>digitsE(t).replace(/^\+/,'').length>=9;
+const iosDev=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const intlE=t=>{let d=digitsE(t);if(/^0\d{9}$/.test(d))d='+33'+d.slice(1);else if(d.startsWith('00'))d='+'+d.slice(2);return d;};
+const smsLink=(nums,body)=>{const n=nums.map(intlE).filter(Boolean),b=encodeURIComponent(body||'');if(iosDev())return n.length?'sms://open?addresses='+n.join(',')+'&body='+b:'sms:&body='+b;return 'sms:'+n.join(',')+'?body='+b;};
+const waLinkE=body=>'https://wa.me/?text='+encodeURIComponent(body||'');
+const sentTxt=v=>{if(!v||v===true||v==='true')return '';const d=new Date(v);if(isNaN(d))return '';return d.toLocaleString('fr-FR',{day:'numeric',month:'short',year:d.getFullYear()!==new Date().getFullYear()?'numeric':undefined,hour:'2-digit',minute:'2-digit'});};
+const defWhen=()=>{const d=new Date();d.setDate(d.getDate()+1);return d.getFullYear()+'-'+p2e(d.getMonth()+1)+'-'+p2e(d.getDate())+'T19:00';};
+const fin15=w=>{const d=new Date(w);d.setMinutes(d.getMinutes()+15);return d.getFullYear()+p2e(d.getMonth()+1)+p2e(d.getDate())+'T'+p2e(d.getHours())+p2e(d.getMinutes())+'00';};
+function gcalT(title,body,w){const s=w.replace(/[-:]/g,'')+'00';return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('📣 PELB – envoyer : '+title)+'&dates='+s+'/'+fin15(w)+'&ctz=Europe/Paris&details='+encodeURIComponent('Ouvrir le lien pour envoyer sur WhatsApp :\n'+waLinkE(body)+'\n\n'+body);}
+function icsT(uid,title,body,w){const z=x=>x.replace(/\\/g,'\\\\').replace(/;/g,'\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');const s=w.replace(/[-:]/g,'')+'00';
+ return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//PELB//Messages//FR','BEGIN:VEVENT','UID:'+uid+'-'+s+'@pelb','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART;TZID=Europe/Paris:'+s,'DTEND;TZID=Europe/Paris:'+fin15(w),'SUMMARY:'+z('📣 PELB – envoyer : '+title),'URL:'+waLinkE(body),'DESCRIPTION:'+z('Ouvrir le lien (URL) pour envoyer sur WhatsApp.\n\n'+body),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+z('PELB – '+title),'TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');}
+let dlE=null,USR=null;(async()=>{try{if(window.claude&&claude.use){dlE=await claude.use('downloads');USR=await claude.use('user');}}catch(_){}})();
+const isRespE=()=>{try{return !!(USR&&USR.role&&USR.role()==='responsable');}catch(_){return false;}};
+async function saveIcsE(name,text){if(dlE){try{await dlE.save({filename:name,data:new Blob([text],{type:'text/calendar'})});toast2('Rappel enregistré : ouvrez le fichier');}catch(_){toast2('Enregistrement annulé');}return;}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/calendar'}));a.download=name;document.body.appendChild(a);a.click();a.remove();}
+const OPENSCHED={};
+/* kind : 'n' (zone de notes) ou 'l' (lettre type) */
+function envBar(kind,o){const op=OPENSCHED[kind+o.id],on=!!(o.envoi&&o.envoi!=='null');
+ return `<div class="env" data-env="${kind}" data-eid="${E2(o.id)}"><button class="sbtn" data-ev="copy">${ic2('copy')}<span>Copier</span></button><a class="sbtn wa2" data-ev="wa" href="#" target="_blank" rel="noopener">💬<span>WhatsApp</span></a><a class="sbtn" data-ev="sms" href="#">📱<span>SMS</span></a>${kind==='l'?`<a class="sbtn" data-ev="mail" href="#">✉️<span>E-mail</span></a>`:''}<button class="sbtn" data-ev="bulk">📨<span>SMS groupés</span></button><button class="sbtn${op?' on':''}" data-ev="sched" aria-expanded="${!!op}">⏰<span>Programmer</span></button><button class="sbtn${on?' on':''}${kind==='l'?' wide':''}" data-ev="sent" aria-pressed="${on}">✓<span>${on?'Envoyé (annuler)':'Marquer envoyé'}</span></button></div>
+<p class="env-st">${on?'Dernier envoi : '+E2(sentTxt(o.envoi)||'oui'):'Pas encore envoyé'}${o.prog?' · Programmé le '+E2(sentTxt(o.prog)):''}</p>
+${op?`<div class="schedbox" data-env="${kind}" data-eid="${E2(o.id)}"><label>Jour et heure du rappel<input type="datetime-local" data-ev="when" value="${E2(o.prog||defWhen())}"></label><div class="env"><a class="sbtn" data-ev="gcal" href="#" target="_blank" rel="noopener">📅<span>Google Agenda</span></a><button class="sbtn" data-ev="ics">📲<span>Fichier agenda (iPhone)</span></button></div><p class="fsub">À l’heure dite, le rappel contient le lien WhatsApp : un appui, et le message est prêt.</p></div>`:''}`;}
+const envStore=k=>(window.PELB_STORES||{})[k==='n'?'zones':'lettres'];
+const envObj=(k,i)=>{const s=envStore(k);return s&&s.items.find(x=>x.id===i);};
+const envBody=(k,o)=>{if(k==='n'){const z=document.querySelector(`[data-note="z-${CSS.escape(o.id)}"]`);return z?z.value:'';}const c=document.querySelector(`.tp[data-id="${CSS.escape(o.id)}"] [data-x]`);return c?c.value:(o.x||'');};
+const envTitle=(k,o)=>k==='n'?(o.t||'Note'):(o.t||'Lettre');
+const envRender=k=>{const b=document.getElementById(k==='n'?'ngrid':'tgrid');if(b&&b._render)b._render();};
+const envSave=(k,o,patch)=>{const s=envStore(k);return s?s.put(Object.assign({},o,patch)):Promise.resolve(false);};
+document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-ev]');if(!b||b.dataset.ev==='when')return;const bar=b.closest('[data-env]');if(!bar)return;
+ const k=bar.dataset.env,o=envObj(k,bar.dataset.eid);if(!o)return;const x=b.dataset.ev,body=envBody(k,o);
+ if(x==='copy'){ev.preventDefault();try{await navigator.clipboard.writeText(body);toast2('Texte copié');}catch(_){toast2('Copie impossible ici : sélectionnez le texte');}return;}
+ if(x==='wa'){b.href=waLinkE(body);return;}
+ if(x==='sms'){b.href=smsLink([],body);return;}
+ if(x==='mail'){b.href='mailto:?subject='+encodeURIComponent('PELB – '+envTitle(k,o))+'&body='+encodeURIComponent(body);return;}
+ if(x==='bulk'){ev.preventDefault();PELB_BULK(body,envTitle(k,o),()=>{if(!(o.envoi&&o.envoi!=='null'))envSave(k,o,{envoi:new Date().toISOString()});});return;}
+ if(x==='sched'){ev.preventDefault();OPENSCHED[k+o.id]=!OPENSCHED[k+o.id];envRender(k);return;}
+ if(x==='sent'){ev.preventDefault();const on=!!(o.envoi&&o.envoi!=='null');if(await envSave(k,o,{envoi:on?'':new Date().toISOString()}))toast2(on?'Envoi annulé':'Marqué envoyé');return;}
+ if(x==='gcal'||x==='ics'){const w=bar.querySelector('[data-ev=when]').value;if(!w){ev.preventDefault();toast2('Choisissez le jour et l’heure');return;}
+  envSave(k,o,{prog:w});
+  if(x==='gcal'){b.href=gcalT(envTitle(k,o),body,w);return;}
+  ev.preventDefault();saveIcsE('PELB – '+envTitle(k,o)+'.ics',icsT(k+o.id,envTitle(k,o),body,w));}});
+/* ---- Fenêtre « SMS groupés » : destinataires pris dans les Coordonnées ---- */
+const PELB_SEL=new Set();
+let BK={cats:new Set(),q:'',pick:new Set(),cb:null};
+const bkAll=()=>{const s=(window.PELB_STORES||{}).contacts;return s?s.items.filter(c=>String(c.id).charAt(0)!=='_'&&okTelE(c.tel)):[];};
+const bkName=c=>((c.prenom||'')+' '+(c.nom||'')).trim()||c.eleve||'Contact';
+const bkShown=()=>{const q=BK.q.toLowerCase();return bkAll().filter(c=>(!BK.cats.size||BK.cats.has(c.classe||'Sans classe'))&&(!q||[c.nom,c.prenom,c.eleve,c.classe,c.tel,c.role].join(' ').toLowerCase().includes(q))).sort((a,b)=>bkName(a).localeCompare(bkName(b),'fr'));};
+function PELB_BULK(body,title,cb){let ov=document.getElementById('bulkov');if(!ov){ov=document.createElement('div');ov.id='bulkov';ov.className='bulkov';document.body.appendChild(ov);}
+ BK={cats:new Set(),q:'',pick:new Set([...PELB_SEL].filter(id=>bkAll().some(c=>c.id===id))),cb:cb||null};
+ ov.innerHTML=`<div class="bulkbox" role="dialog" aria-modal="true" aria-label="SMS groupés"><div class="bkhead"><h3>📨 SMS groupés${title?' – '+E2(title):''}</h3><button class="tbtn" data-bk="x" aria-label="Fermer">✕</button></div>
+<label class="fsub">Message<textarea id="bk-msg">${E2(body||'')}</textarea></label>
+<div class="bkdest"><b>Destinataires (Coordonnées)</b><div class="bkcats" id="bk-cats"></div><input id="bk-q" type="search" placeholder="Rechercher un parent, un élève, une classe…" aria-label="Rechercher un contact">
+<div class="bkline"><button class="btn" data-bk="all">Tout cocher</button><button class="btn" data-bk="none">Tout décocher</button><span id="bk-n" class="fsub"></span></div><div id="bk-list" class="bklist"></div></div>
+<div class="bkacts"><a class="sbtn pri" data-bk="sms" href="#">📱<span id="bk-smsl">Envoyer le SMS</span></a><button class="sbtn" data-bk="copy">${ic2('copy')}<span>Copier le message</span></button></div>
+<p class="fsub">Votre application SMS s’ouvre avec les numéros cochés et le message : vérifiez puis envoyez. Sans contact coché, vous choisissez les destinataires dans l’application.</p></div>`;
+ ov.hidden=false;bkDraw();}
+function bkDraw(){const g=document.getElementById('bk-cats');if(!g)return;const A=bkAll(),gs=[...new Set(A.map(c=>c.classe||'Sans classe'))].sort();
+ g.innerHTML=`<button class="gchip${BK.cats.size?'':' on'}" data-bkc="">Toutes</button>`+gs.map(x=>`<button class="gchip${BK.cats.has(x)?' on':''}" data-bkc="${E2(x)}">${E2(x)} (${A.filter(c=>(c.classe||'Sans classe')===x).length})</button>`).join('');
+ const sh=bkShown();document.getElementById('bk-list').innerHTML=sh.length?sh.map(c=>`<label class="bkc"><input type="checkbox" data-bkp="${E2(c.id)}"${BK.pick.has(c.id)?' checked':''}><span><b>${E2(bkName(c))}</b> <small>${E2([c.eleve&&'parent de '+c.eleve,c.classe,c.tel].filter(Boolean).join(' · '))}</small></span></label>`).join(''):`<p class="fsub">${A.length?'Aucun contact ne correspond.':'Aucun contact avec numéro dans les Coordonnées (ou accès réservé aux Responsables).'}</p>`;
+ const n=BK.pick.size;document.getElementById('bk-n').textContent=n+' coché'+(n>1?'s':'');document.getElementById('bk-smsl').textContent=n?'Envoyer le SMS à '+n:'Ouvrir les SMS';}
+document.addEventListener('input',ev=>{if(ev.target.id==='bk-q'){BK.q=ev.target.value;bkDraw();}});
+document.addEventListener('change',ev=>{const p=ev.target.dataset&&ev.target.dataset.bkp;if(p==null)return;if(ev.target.checked)BK.pick.add(p);else BK.pick.delete(p);bkDraw();});
+document.addEventListener('click',async ev=>{const ov=document.getElementById('bulkov');if(!ov||ov.hidden)return;
+ if(ev.target===ov){ov.hidden=true;return;}
+ const c=ev.target.closest('[data-bkc]');if(c){ev.preventDefault();const v=c.dataset.bkc;if(!v)BK.cats.clear();else if(BK.cats.has(v))BK.cats.delete(v);else BK.cats.add(v);bkDraw();return;}
+ const b=ev.target.closest('[data-bk]');if(!b)return;const x=b.dataset.bk,m=document.getElementById('bk-msg').value;
+ if(x==='x'){ev.preventDefault();ov.hidden=true;return;}
+ if(x==='all'){ev.preventDefault();bkShown().forEach(c=>BK.pick.add(c.id));bkDraw();return;}
+ if(x==='none'){ev.preventDefault();BK.pick.clear();bkDraw();return;}
+ if(x==='copy'){ev.preventDefault();try{await navigator.clipboard.writeText(m);toast2('Message copié');}catch(_){toast2('Copie impossible ici');}return;}
+ if(x==='sms'){const nums=bkAll().filter(c=>BK.pick.has(c.id)).map(c=>c.tel);b.href=smsLink(nums,m);if(BK.cb){try{BK.cb();}catch(_){}}}});
+window.PELB_BULK=PELB_BULK;
+
 /* === Coordonnées === */
 (async()=>{const sec=document.getElementById('coordonnees'),nav=document.getElementById('navct');
  if(!(window.claude&&claude.use)){sec.hidden=false;nav.hidden=false;return;}
@@ -344,15 +419,18 @@ async function saveVcf(name,text){if(!dl){try{await navigator.clipboard.writeTex
  try{await dl.save({filename:name,data:new Blob([text],{type:'text/vcard'})});toast2('Fichier enregistré : ouvrez-le pour ajouter le contact');}catch(_){toast2('Enregistrement annulé');}}
 const F=[['prenom','Prénom'],['nom','Nom'],['eleve','Parent de (élève)'],['classe','Classe'],['tel','Téléphone'],['mail','E-mail'],['role','Rôle / fonction'],['adresse','Adresse'],['chk','À vérifier (laisser vide si OK)']];
 const form=c=>`<div class="cform" data-id="${E2(c.id)}">${F.map(([k,l])=>`<label class="${k==='chk'||k==='adresse'?'w2':''}">${l}<input data-f="${k}" value="${E2(c[k])}" ${k==='tel'?'inputmode="tel"':k==='mail'?'inputmode="email"':''} maxlength="${k==='adresse'?160:80}"></label>`).join('')}
-<div class="acts w2"><button class="btn pri" data-a="save">Enregistrer</button><button class="btn" data-a="cancel">Annuler</button></div></div>`;
+${isRespE()?`<label class="w2 chk"><input type="checkbox" data-fb="resp"${c.resp===true||c.resp==='true'?' checked':''}> 🔒 Visible uniquement par les Responsables</label>`:''}<div class="acts w2"><button class="btn pri" data-a="save">Enregistrer</button><button class="btn" data-a="cancel">Annuler</button></div></div>`;
 let S;
-function render(){const L=S.items,s=q.trim().toLowerCase();
+function selBar(){const b=document.getElementById('csbar');if(!b)return;const n=PELB_SEL.size,acc=(S.items.find(x=>x.id==='_acces')||{}).resp;const on=acc===true||acc==='true';
+ b.innerHTML=`<button class="btn" data-cs="all">Tout cocher</button>${n?`<button class="btn" data-cs="none">Décocher (${n})</button>`:''}<button class="btn pri" data-cs="bulk">📨 SMS groupés${n?' ('+n+')':''}</button>${isRespE()?`<label class="cacc"><input type="checkbox" data-cacc="1"${on?' checked':''}> 🔒 Coordonnées visibles uniquement par les Responsables</label>`:''}`;}
+let VIS=[];
+function render(){const L=S.items.filter(c=>String(c.id).charAt(0)!=='_'),s=q.trim().toLowerCase();selBar();
  const CLS=['Toutes',...[...new Set(L.map(c=>c.classe).filter(Boolean))].sort()];if(!CLS.includes(cls))cls='Toutes';
  const bar=document.getElementById('ctbar');bar.querySelectorAll('.chip').forEach(b=>b.remove());
  CLS.forEach(k=>{const b=document.createElement('button');b.className='chip';b.dataset.c=k;b.textContent=k+' ('+(k==='Toutes'?L.length:L.filter(c=>c.classe===k).length)+')';b.setAttribute('aria-pressed',String(cls===k));bar.appendChild(b);});
- const V=L.filter(c=>(cls==='Toutes'||c.classe===cls)&&(!s||[c.nom,c.prenom,c.eleve,c.classe,c.mail,c.tel,c.role,c.adresse].join(' ').toLowerCase().includes(s)));
+ const V=L.filter(c=>(cls==='Toutes'||c.classe===cls)&&(!s||[c.nom,c.prenom,c.eleve,c.classe,c.mail,c.tel,c.role,c.adresse].join(' ').toLowerCase().includes(s)));VIS=V;
  document.getElementById('ctcount').textContent=L.length+' contact'+(L.length>1?'s':'');
- document.getElementById('ctlist').innerHTML=(adding?`<div class="ct new"><b>Nouveau contact</b>${form({id:'',classe:cls==='Toutes'?'':cls})}</div>`:'')+(V.length?V.map(c=>ED.has(c.id)?`<div class="ct"><b>Modifier le contact</b>${form(c)}</div>`:`<div class="ct" data-id="${E2(c.id)}"><div class="cthead"><b>${E2(c.prenom)} ${E2(c.nom)}</b><span class="tools"><button class="tbtn" data-a="edit" aria-label="Modifier ${E2(c.prenom)} ${E2(c.nom)}" title="Modifier">${ic2('pen')}</button><button class="tbtn del" data-a="del" aria-label="Supprimer ${E2(c.prenom)} ${E2(c.nom)}" title="Supprimer">${ic2('trash')}</button></span></div>
+ document.getElementById('ctlist').innerHTML=(adding?`<div class="ct new"><b>Nouveau contact</b>${form({id:'',classe:cls==='Toutes'?'':cls})}</div>`:'')+(V.length?V.map(c=>ED.has(c.id)?`<div class="ct"><b>Modifier le contact</b>${form(c)}</div>`:`<div class="ct${PELB_SEL.has(c.id)?' sel':''}" data-id="${E2(c.id)}"><div class="cthead"><b><label class="csel" title="Cocher pour des SMS groupés"><input type="checkbox" data-csel="1"${PELB_SEL.has(c.id)?' checked':''} aria-label="Cocher ${E2(c.prenom)} ${E2(c.nom)}"></label>${E2(c.prenom)} ${E2(c.nom)}${c.resp===true||c.resp==='true'?' <span title="Visible uniquement par les Responsables">🔒</span>':''}</b><span class="tools"><button class="tbtn" data-a="edit" aria-label="Modifier ${E2(c.prenom)} ${E2(c.nom)}" title="Modifier">${ic2('pen')}</button><button class="tbtn del" data-a="del" aria-label="Supprimer ${E2(c.prenom)} ${E2(c.nom)}" title="Supprimer">${ic2('trash')}</button></span></div>
 <span class="sub">${[c.role&&E2(c.role),c.eleve&&'Parent de '+E2(c.eleve),c.classe&&E2(c.classe)].filter(Boolean).join(' · ')}</span>
 ${c.tel?`<span class="ln">📞 <a href="tel:${E2(intl(c.tel))}">${E2(fmt(c.tel))}</a></span>`:''}${c.mail?`<span class="ln">✉️ ${E2(c.mail)}</span>`:''}${c.adresse?`<span class="ln">🏠 ${E2(c.adresse)}</span>`:''}${c.chk?`<span class="chk">À vérifier : ${E2(c.chk)}</span>`:''}
 <div class="ctacts">${c.tel?`<a class="sbtn wa2" href="https://wa.me/${E2(intl(c.tel).replace('+',''))}" target="_blank" rel="noopener">WhatsApp</a><a class="sbtn" href="sms:${E2(intl(c.tel))}">SMS</a><a class="sbtn" href="tel:${E2(intl(c.tel))}">Appeler</a>`:''}${c.mail?`<a class="sbtn" href="mailto:${E2(c.mail)}">Mail</a>`:''}<button class="sbtn" data-a="vcf">Ajouter au tél.</button></div><span class="delask" hidden></span></div>`).join(''):(adding?'':'<p class="fsub">Aucun contact ne correspond.</p>'));}
@@ -361,9 +439,13 @@ S=store('contacts',DEF,()=>guardRender('ctlist',render));
 document.getElementById('ctbar').addEventListener('click',ev=>{const b=ev.target.closest('[data-c]');if(!b)return;cls=b.dataset.c;render();});
 document.getElementById('ctq').addEventListener('input',ev=>{q=ev.target.value;render();});
 document.getElementById('ctadd').addEventListener('click',()=>{adding=true;render();const i=box.querySelector('.new input');if(i)i.focus();});
-box.addEventListener('click',async ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+box.addEventListener('change',ev=>{if(!ev.target.dataset.csel)return;const card=ev.target.closest('[data-id]');if(ev.target.checked)PELB_SEL.add(card.dataset.id);else PELB_SEL.delete(card.dataset.id);card.classList.toggle('sel',ev.target.checked);selBar();});
+document.getElementById('coordonnees').addEventListener('click',async ev=>{const b=ev.target.closest('[data-cs]');if(!b)return;const a=b.dataset.cs;
+ if(a==='all'){VIS.forEach(c=>PELB_SEL.add(c.id));render();}if(a==='none'){PELB_SEL.clear();render();}if(a==='bulk')PELB_BULK('','',null);});
+document.getElementById('coordonnees').addEventListener('change',async ev=>{if(!ev.target.dataset.cacc)return;const v=ev.target.checked;if(await S.put({id:'_acces',resp:v?'true':'',ord:0}))toast2(v?'Coordonnées réservées aux Responsables':'Coordonnées visibles par les Organisateurs et Responsables');else ev.target.checked=!v;});
+box.addEventListener('click',async ev=>{if(ev.target.closest('[data-csel]'))return;const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
  if(a==='save'||a==='cancel'){const f=b.closest('.cform'),id=f.dataset.id;if(a==='cancel'){if(id)ED.delete(id);else adding=false;render();return;}
-  const v={};f.querySelectorAll('[data-f]').forEach(i=>v[i.dataset.f]=i.value.trim());if(!v.nom&&!v.prenom){toast2('Indiquez au moins un nom ou un prénom');return;}if(!v.tel&&!v.mail){toast2('Indiquez un téléphone ou un e-mail');return;}
+  const v={};f.querySelectorAll('[data-f]').forEach(i=>v[i.dataset.f]=i.value.trim());f.querySelectorAll('[data-fb]').forEach(i=>v[i.dataset.fb]=i.checked?'true':'');if(!v.nom&&!v.prenom){toast2('Indiquez au moins un nom ou un prénom');return;}if(!v.tel&&!v.mail){toast2('Indiquez un téléphone ou un e-mail');return;}
   const old=id?S.items.find(x=>x.id===id):null;const it=Object.assign({},old||{id:newId('c'),ord:S.next()},v);if(id)ED.delete(id);else adding=false;
   const ok=await S.put(it);if(ok)toast2(id?'Contact modifié':'Contact ajouté');if(document.activeElement&&box.contains(document.activeElement))document.activeElement.blur();render();return;}
  const c=S.items.find(x=>x.id===b.closest('[data-id]').dataset.id);if(!c)return;
@@ -371,8 +453,8 @@ box.addEventListener('click',async ev=>{const b=ev.target.closest('[data-a]');if
  if(a==='vcf')saveVcf(`${c.prenom||''}-${c.nom||''}.vcf`.replace(/\s+/g,'-'),vc(c));
  if(a==='del'){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.classList.add('arm');b.title='Appuyer encore pour supprimer';toast2('Appuyez encore sur la corbeille pour supprimer '+((c.prenom||'')+' '+(c.nom||'')).trim());setTimeout(()=>{if(b.isConnected){b.dataset.ok='';b.classList.remove('arm');}},5000);return;}
   if(await S.del(c.id))toast2('Contact supprimé');}});
-document.getElementById('vcfall').addEventListener('click',()=>saveVcf('Contacts-PELB-2026-2027.vcf',S.items.map(vc).join('\r\n')));
-document.getElementById('cpall').addEventListener('click',async()=>{const t=S.items.map(c=>`${c.prenom||''} ${c.nom||''} – ${c.eleve?'parent de '+c.eleve+', ':''}${c.classe||''} – ${fmt(c.tel)}${c.mail?' – '+c.mail:''}`).join('\n');try{await navigator.clipboard.writeText(t);toast2('Liste copiée');}catch(_){toast2('Copie refusée par le navigateur');}});
+document.getElementById('vcfall').addEventListener('click',()=>saveVcf('Contacts-PELB-2026-2027.vcf',S.items.filter(c=>String(c.id).charAt(0)!=='_').map(vc).join('\r\n')));
+document.getElementById('cpall').addEventListener('click',async()=>{const t=S.items.filter(c=>String(c.id).charAt(0)!=='_').map(c=>`${c.prenom||''} ${c.nom||''} – ${c.eleve?'parent de '+c.eleve+', ':''}${c.classe||''} – ${fmt(c.tel)}${c.mail?' – '+c.mail:''}`).join('\n');try{await navigator.clipboard.writeText(t);toast2('Liste copiée');}catch(_){toast2('Copie refusée par le navigateur');}});
 }
 
 /* === Zones de notes === */
@@ -388,7 +470,7 @@ const DEF=[['inventaire','📦 Inventaire du local','Ce qu’il reste dans notre
 const ED=new Set();let adding=false,S;
 function render(){document.getElementById('ngrid').innerHTML=(adding?`<div class="nz"><label class="nlab">Titre de la nouvelle zone<input class="ztitle" data-new="1" maxlength="60" placeholder="Ex. : Marché de Noël – gourmandises"></label><div class="acts"><button class="btn pri" data-a="create">Créer la zone</button><button class="btn" data-a="cancel-new">Annuler</button></div></div>`:'')+S.items.map(z=>`<div class="nz" data-id="${E2(z.id)}">
 <div class="cthead">${ED.has(z.id)?`<input class="ztitle" value="${E2(z.t)}" maxlength="60" aria-label="Titre de la zone">`:`<h3>${E2(z.t)}</h3>`}<span class="tools">${ED.has(z.id)?`<button class="tbtn" data-a="ok" title="Valider" aria-label="Valider le titre">${ic2('check')}</button>`:`<button class="tbtn" data-a="edit" title="Renommer" aria-label="Renommer ${E2(z.t)}">${ic2('pen')}</button>`}<button class="tbtn del" data-a="del" title="Supprimer" aria-label="Supprimer ${E2(z.t)}">${ic2('trash')}</button></span></div>
-<textarea data-note="z-${E2(z.id)}" placeholder="${E2(z.ph||'')}" aria-label="${E2(z.t)}"></textarea><span class="nst" data-nst="z-${E2(z.id)}"></span></div>`).join('')||'<p class="fsub">Aucune zone. Ajoutez-en une.</p>';noteFill();}
+<textarea data-note="z-${E2(z.id)}" placeholder="${E2(z.ph||'')}" aria-label="${E2(z.t)}"></textarea><span class="nst" data-nst="z-${E2(z.id)}"></span>${envBar('n',z)}</div>`).join('')||'<p class="fsub">Aucune zone. Ajoutez-en une.</p>';noteFill();}
 const box=document.getElementById('ngrid');box._render=render;
 S=store('zones',DEF,()=>guardRender('ngrid',render));
 document.getElementById('nadd').addEventListener('click',()=>{adding=true;render();const i=box.querySelector('[data-new]');if(i)i.focus();});
@@ -433,7 +515,7 @@ function render(){document.getElementById('tpbar').innerHTML=['Toutes',...GR].ma
  document.getElementById('tgrid').innerHTML=(adding?`<div class="tp" data-id=""><h3>Nouvelle lettre</h3>${formT({t:'',g:g==='Toutes'?'Parents':g})}<textarea data-f="x" placeholder="Texte de la lettre…"></textarea><div class="acts"><button class="btn pri" data-a="create">Ajouter la lettre</button><button class="btn" data-a="cancel-new">Annuler</button></div></div>`:'')+(V.map(p=>`<div class="tp" data-id="${E2(p.id)}">
 <div class="cthead">${ED.has(p.id)?`<div class="tform">${formT(p)}</div>`:`<div><h3>${E2(p.t)}</h3><span class="sub2">${E2(GL[p.g]||p.g)}</span></div>`}<span class="tools">${ED.has(p.id)?`<button class="tbtn" data-a="ok" title="Valider" aria-label="Valider">${ic2('check')}</button>`:`<button class="tbtn" data-a="edit" title="Renommer / changer le public" aria-label="Modifier ${E2(p.t)}">${ic2('pen')}</button>`}<button class="tbtn del" data-a="del" title="Supprimer" aria-label="Supprimer ${E2(p.t)}">${ic2('trash')}</button></span></div>
 <textarea data-x="1" aria-label="${E2(p.t)}">${E2(p.x)}</textarea><span class="nst" data-ts="${E2(p.id)}"></span>
-<div class="ctacts"><button class="sbtn" data-a="copy">${ic2('copy')}<span>Copier</span></button><a class="sbtn wa2" data-a="wa" href="https://wa.me/?text=${enc(p.x||'')}" target="_blank" rel="noopener">WhatsApp</a>${p.g==='Parents'?`<a class="sbtn" data-a="sms" href="sms:?&body=${enc(p.x||'')}">SMS</a>`:''}</div></div>`).join('')||(adding?'':'<p class="fsub">Aucune lettre dans cette vue.</p>'));}
+${envBar('l',p)}</div>`).join('')||(adding?'':'<p class="fsub">Aucune lettre dans cette vue.</p>'));}
 const box=document.getElementById('tgrid');box._render=render;
 S=store('lettres',DEF,()=>guardRender('tgrid',render));
 document.getElementById('tpbar').addEventListener('click',ev=>{if(ev.target.closest('[data-new]')){adding=true;render();const i=box.querySelector('[data-f=t]');if(i)i.focus();return;}const b=ev.target.closest('[data-g]');if(!b)return;g=b.dataset.g;render();});
@@ -1209,8 +1291,11 @@ ${bdcRow(e)}${refRow(e)}<div class="asec">
 <button class="sbtn" data-act="${oe?'close-edit':'open-edit'}">${ic('edit')}<span>${oe?'Fermer le texte':'Relire / Modifier'}</span></button>
 <button class="sbtn" data-act="copy">${ic('copy')}<span>Copier</span></button>
 <button class="sbtn${os?' on':''}" data-act="sched" aria-expanded="${os}">${ic('clock')}<span>Programmer</span></button>
-<button class="sbtn${S.sent[e.id]?' on':''}" data-act="sent">${ic(S.sent[e.id]?'undo':'check')}<span>${S.sent[e.id]?'Remettre à envoyer':'Marquer envoyé'}</span></button>
+<a class="sbtn" data-act="mail" href="mailto:?subject=${encodeURIComponent('PELB – '+e.title)}&body=${encodeURIComponent(outTxt(e,t))}">✉️<span>E-mail</span></a>
+<button class="sbtn" data-act="bulk">📨<span>SMS groupés</span></button>
+<button class="sbtn${S.sent[e.id]?' on':''}" data-act="sent">${ic(S.sent[e.id]?'undo':'check')}<span>${S.sent[e.id]?'Envoyé (annuler)':'Marquer envoyé'}</span></button>
 </div>
+<p class="lastsent">${S.sent[e.id]?'Dernier envoi : '+esc(sentTxt(S.sent[e.id])||'oui'):'Pas encore envoyé'}</p>
 <div class="sched${os?' open':''}"><label for="w-${e.id}">Jour et heure du rappel</label>
 <input type="datetime-local" id="w-${e.id}" value="${esc(p||e.d+'T19:00')}">
 <div class="acts"><a class="btn pri" data-act="gcal" href="#" target="_blank" rel="noopener">Google Agenda</a>${dl?'<button class="btn" data-act="ics">Fichier agenda (iPhone)</button>':''}<button class="btn" data-act="close-sched">Fermer</button></div>
@@ -1309,7 +1394,8 @@ else if(a==='delete'){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Con
  if(e.u){S.custom=S.custom.filter(x=>x.id!==e.id);delete S.txt[e.id];delete S.plan[e.id];delete S.sent[e.id];}else S.del[e.id]=1;OPEN.meta.delete(e.id);save();render();toast('Événement supprimé');}
 else if(a==='gcal'){const w=c.querySelector('input[type=datetime-local]').value;if(!w){ev.preventDefault();toast('Choisissez un jour et une heure');return;}b.href=gcal(e,w);S.plan[e.id]=w;save();setTimeout(render,400);}
 else if(a==='ics'){const w=c.querySelector('input[type=datetime-local]').value;if(!w){toast('Choisissez un jour et une heure');return;}try{await dl.save({filename:'PELB-'+e.id+'.ics',data:new Blob([ics(e,w)],{type:'text/calendar'})});S.plan[e.id]=w;save();render();toast('Rappel enregistré : ouvrez le fichier');}catch(_){toast('Enregistrement annulé');}}
-else if(a==='sent'){S.sent[e.id]=!S.sent[e.id];if(!S.sent[e.id])delete S.sent[e.id];save();render();toast(S.sent[e.id]?'Marqué envoyé':'Remis à envoyer');}
+else if(a==='sent'){if(S.sent[e.id])delete S.sent[e.id];else S.sent[e.id]=new Date().toISOString();save();render();toast(S.sent[e.id]?'Marqué envoyé':'Remis à envoyer');}
+else if(a==='bulk'){ev.preventDefault();PELB_BULK(outTxt(e,txt(e)),e.title,()=>{if(!S.sent[e.id]){S.sent[e.id]=new Date().toISOString();save();render();}});}
 else if(a==='reset'){delete S.txt[e.id];save();render();toast('Texte d\u2019origine rétabli');}
 });
 list.addEventListener('change',ev=>{const mk=ev.target.dataset.m;if(mk){const c=ev.target.closest('.card'),e=evs().find(x=>x.id===c.dataset.id);if(!e)return;let v=ev.target.value;if(mk==='d'&&!/^\d{4}-\d{2}-\d{2}$/.test(v)){toast('Date invalide');return;}setMeta(e,mk,v);render();const f=document.querySelector(`#c-${e.id} [data-m="${mk}"]`);if(f&&mk!=='d')f.focus({preventScroll:true});return;}if(ev.target.dataset.act!=='upload')return;const c=ev.target.closest('.card'),e=evs().find(x=>x.id===c.dataset.id);useUpload(e,ev.target.files&&ev.target.files[0]);ev.target.value='';});
@@ -1681,5 +1767,5 @@ draw();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
 }
 </script><div id="dev-bandeau" style="position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#c2410c;color:#fff;font:700 13px Nunito,Arial,sans-serif;text-align:center;padding:6px 10px;box-shadow:0 -2px 8px rgba(0,0,0,.25)">🧪 VERSION DE TEST — données de test, séparées du vrai PELB · ne pas diffuser</div><script>document.title="[TEST] "+document.title;document.documentElement.style.paddingBottom="34px"</script>
-<script src="./installer.js?v=1796215645" data-racine="./" data-nom="PELB"></script>
+<script src="./installer.js?v=1796311143" data-racine="./" data-nom="PELB"></script>
 </body></html>
