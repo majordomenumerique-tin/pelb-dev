@@ -202,8 +202,9 @@ html{scroll-padding-top:72px}
 @media(max-width:900px){.fja{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.bgrid{grid-template-columns:1fr}}
 input.auto{background:#eef6ee!important;color:#1d5b2a;font-weight:700}
+.pjbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 2px;padding:8px 10px;border:1px dashed #c9d3ea;border-radius:12px;background:#f7f9ff}.pjlab{font-weight:700;font-size:.85rem;color:#152455;margin-right:2px}.pjit{display:inline-flex;align-items:center;border:1px solid #d6def0;border-radius:999px;background:#fff;overflow:hidden}.pjdoc{border:0;background:none;padding:5px 10px;font:inherit;font-size:.85rem;color:#152455;cursor:pointer;max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pjdoc small{color:#6b7591}.pjdoc:hover{background:#eef2fc}.pjx{border:0;border-left:1px solid #e3e8f4;background:none;padding:5px 8px;color:#c0392b;cursor:pointer;font-size:.8rem}.pjx.arm{background:#c0392b;color:#fff}.pjadd{display:inline-flex;align-items:center;padding:5px 10px;border-radius:999px;background:#152455;color:#fff;font-size:.82rem;font-weight:700;cursor:pointer}.pjadd input{display:none}.pjvide{font-size:.8rem;color:#6b7591}
 </style><meta name="robots" content="noindex,nofollow">
-<meta name="version" content="2026-12-03 18:06">
+<meta name="version" content="2026-12-07 12:31">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1a2f6e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -257,9 +258,9 @@ input.auto{background:#eef6ee!important;color:#1d5b2a;font-weight:700}
 </div>
 <div id="orgview" hidden></div>
 <div class="toast" id="toast" role="status"></div>
-<script src="conf.js?v=1796317607"></script>
+<script src="conf.js?v=1796643078"></script>
 <script>window.ACCES={titre:"PELB",sous:"Parents d’élèves de l’école Louise de Bettignies · Parmain",logo:(document.querySelector(".brand img")||{}).src||"",lire:["L:","C:","V:","O:","P:"],infos:"infos/",voirInfos:"infos/",sync:["pelb-msg-v1","pelb-jalons-v1"],barre:".navin",avant:function(d){var C={},V={};Object.keys(d).forEach(function(k){var m=/^O:([A-Z]{2,6})\/(.+)$/.exec(k);if(m)(C[m[1]]=C[m[1]]||[]).push(d[k]);m=/^V:([A-Z]{2,6})\//.exec(k);if(m)V[m[1]]=1});window.PELB_CMD=C;window.PELB_VCODES=V;var P={};Object.keys(d).forEach(function(k){if(k.indexOf("P:")===0)P[k]=JSON.stringify(d[k])});window.PELB_PUB=P},avantDe:".navin a.chip[href$=frise]"};</script>
-<script src="acces.js?v=1796317607"></script>
+<script src="acces.js?v=1796643078"></script>
 <script type="text/plain" data-app>
 const SITE=location.href.replace(/[#?].*$/,"").replace(/[^\/]*$/,"");
 /* === Bons de commande en ligne et fichiers de suivi (kit « Bon de commande ») ===
@@ -341,7 +342,7 @@ const fin15=w=>{const d=new Date(w);d.setMinutes(d.getMinutes()+15);return d.get
 function gcalT(title,body,w){const s=w.replace(/[-:]/g,'')+'00';return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('📣 PELB – envoyer : '+title)+'&dates='+s+'/'+fin15(w)+'&ctz=Europe/Paris&details='+encodeURIComponent('Ouvrir le lien pour envoyer sur WhatsApp :\n'+waLinkE(body)+'\n\n'+body);}
 function icsT(uid,title,body,w){const z=x=>x.replace(/\\/g,'\\\\').replace(/;/g,'\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');const s=w.replace(/[-:]/g,'')+'00';
  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//PELB//Messages//FR','BEGIN:VEVENT','UID:'+uid+'-'+s+'@pelb','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART;TZID=Europe/Paris:'+s,'DTEND;TZID=Europe/Paris:'+fin15(w),'SUMMARY:'+z('📣 PELB – envoyer : '+title),'URL:'+waLinkE(body),'DESCRIPTION:'+z('Ouvrir le lien (URL) pour envoyer sur WhatsApp.\n\n'+body),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+z('PELB – '+title),'TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');}
-let dlE=null,USR=null;(async()=>{try{if(window.claude&&claude.use){dlE=await claude.use('downloads');USR=await claude.use('user');}}catch(_){}})();
+let dlE=null,USR=null;(async()=>{try{if(window.claude&&claude.use){dlE=await claude.use('downloads');USR=await claude.use('user');['tgrid','ngrid'].forEach(i=>{const b=document.getElementById(i);if(b&&b._render)try{b._render();}catch(_){}});}}catch(_){}})();
 const isRespE=()=>{try{return !!(USR&&USR.role&&USR.role()==='responsable');}catch(_){return false;}};
 async function saveIcsE(name,text){if(dlE){try{await dlE.save({filename:name,data:new Blob([text],{type:'text/calendar'})});toast2('Rappel enregistré : ouvrez le fichier');}catch(_){toast2('Enregistrement annulé');}return;}
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/calendar'}));a.download=name;document.body.appendChild(a);a.click();a.remove();}
@@ -353,6 +354,33 @@ function envBar(kind,o){const op=OPENSCHED[kind+o.id],on=!!(o.envoi&&o.envoi!=='
 ${op?`<div class="schedbox" data-env="${kind}" data-eid="${E2(o.id)}"><label>Jour et heure du rappel<input type="datetime-local" data-ev="when" value="${E2(o.prog||defWhen())}"></label><div class="env"><a class="sbtn" data-ev="gcal" href="#" target="_blank" rel="noopener">📅<span>Google Agenda</span></a><button class="sbtn" data-ev="ics">📲<span>Fichier agenda (iPhone)</span></button></div><p class="fsub">À l’heure dite, le rappel contient le lien WhatsApp : un appui, et le message est prêt.</p></div>`:''}`;}
 const envStore=k=>(window.PELB_STORES||{})[k==='n'?'zones':'lettres'];
 const envObj=(k,i)=>{const s=envStore(k);return s&&s.items.find(x=>x.id===i);};
+/* === Pièces jointes des lettres types et des notes (Word, PDF, images…) — version « comptes » uniquement === */
+const PJ_OK=()=>typeof window.PELB_API==='function';
+const PJ_EDIT=()=>{let r='';try{r=String((USR&&USR.role&&USR.role())||window.PELB_ROLE||'');}catch(_){}return r==='organisateur'||r==='responsable';};
+const pjList=o=>{try{const a=JSON.parse(o&&o.pj||'[]');return Array.isArray(a)?a:[];}catch(_){return [];}};
+const pjIco=t=>/pdf/.test(t)?'📕':/^image/.test(t)?'🖼️':/word|msword/.test(t)?'📝':/sheet|excel/.test(t)?'📊':/presentation/.test(t)?'📽️':'📄';
+const pjTaille=n=>n>1048576?(n/1048576).toFixed(1).replace('.',',')+' Mo':Math.max(1,Math.round(n/1024))+' ko';
+function pjBar(kind,o){if(!PJ_OK())return '';const L=pjList(o),ed=PJ_EDIT();
+ if(!L.length&&!ed)return '';
+ return `<div class="pjbar" data-pjk="${kind}" data-pji="${E2(o.id)}"><span class="pjlab">📎 Documents</span>${L.map((d,i)=>`<span class="pjit"><button class="pjdoc" data-pj="open" data-n="${i}" title="Ouvrir ${E2(d.nom)}">${pjIco(d.type)} ${E2(d.nom)}<small>${d.taille?' · '+pjTaille(d.taille):''}</small></button>${ed?`<button class="pjx" data-pj="del" data-n="${i}" title="Retirer ce document" aria-label="Retirer ${E2(d.nom)}">✕</button>`:''}</span>`).join('')}${ed?`<label class="pjadd">＋ Joindre<input type="file" data-pj="add" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.pptx,.png,.jpg,.jpeg,.webp,.heic,.gif,.txt,.ics,application/pdf,image/*"></label>`:''}${!L.length?'<span class="pjvide">Aucun document : ajoutez le mot papier, l’affiche ou le bon de commande.</span>':''}</div>`;}
+const PJ_MIME={pdf:'application/pdf',doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',xls:'application/vnd.ms-excel',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',heic:'image/heic',gif:'image/gif',txt:'text/plain',ics:'text/calendar'};
+const pjMime=f=>f.type&&f.type!=='application/octet-stream'?f.type:(PJ_MIME[(f.name.split('.').pop()||'').toLowerCase()]||'');
+const pjB64=f=>new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=ko;r.readAsDataURL(f);});
+const pjCtx=el=>{const b=el.closest('.pjbar');const k=b.dataset.pjk,s=envStore(k);return {k,s,o:s&&s.items.find(x=>x.id===b.dataset.pji)};};
+async function pjSave(s,o,L){return s.put(Object.assign({},o,{pj:JSON.stringify(L)}));}
+document.addEventListener('change',async ev=>{const inp=ev.target.closest('[data-pj=add]');if(!inp)return;const {s,o}=pjCtx(inp);if(!s||!o)return;
+ const files=[...inp.files];inp.value='';let L=pjList(o),n=0;
+ for(const f of files){const t=pjMime(f);if(!t){toast2('Format non pris en charge : '+f.name);continue;}if(f.size>10*1048576){toast2('Trop lourd (10 Mo maximum) : '+f.name);continue;}
+  toast2('Envoi de « '+f.name+' »…');try{const r=await window.PELB_API('docJoindre',[f.name,t,await pjB64(f)]);L=L.concat([r]);n++;}catch(e){toast2((e&&e.message)||'Échec de l’envoi');}}
+ if(n){const cur=s.items.find(x=>x.id===o.id)||o;L=pjList(cur).concat(L.slice(pjList(o).length));if(await pjSave(s,cur,L))toast2(n>1?n+' documents joints':'Document joint');}});
+document.addEventListener('click',async ev=>{const b=ev.target.closest('button[data-pj]');if(!b)return;const {s,o}=pjCtx(b);if(!s||!o)return;const L=pjList(o),d=L[+b.dataset.n];if(!d)return;
+ if(b.dataset.pj==='open'){const w=/pdf|^image|text/.test(d.type)?window.open('about:blank','_blank'):null;toast2('Ouverture…');
+  try{const r=await window.PELB_API('docLire',[d.id]);const bin=atob(r.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const url=URL.createObjectURL(new Blob([u],{type:r.type||d.type}));
+   if(w){w.location.href=url;}else{const a=document.createElement('a');a.href=url;a.download=d.nom;document.body.appendChild(a);a.click();a.remove();}setTimeout(()=>URL.revokeObjectURL(url),60000);}
+  catch(e){if(w)w.close();toast2((e&&e.message)||'Document indisponible');}return;}
+ if(b.dataset.pj==='del'){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.classList.add('arm');toast2('Appuyez encore sur ✕ pour retirer « '+d.nom+' »');setTimeout(()=>{if(b.isConnected){b.dataset.ok='';b.classList.remove('arm');}},5000);return;}
+  const L2=L.filter((_,i)=>i!==+b.dataset.n);if(await pjSave(s,o,L2)){toast2('Document retiré');window.PELB_API('docRetirer',[d.id]).catch(()=>{});}}});
+
 const envBody=(k,o)=>{if(k==='n'){const z=document.querySelector(`[data-note="z-${CSS.escape(o.id)}"]`);return z?z.value:'';}const c=document.querySelector(`.tp[data-id="${CSS.escape(o.id)}"] [data-x]`);return c?c.value:(o.x||'');};
 const envTitle=(k,o)=>k==='n'?(o.t||'Note'):(o.t||'Lettre');
 const envRender=k=>{const b=document.getElementById(k==='n'?'ngrid':'tgrid');if(b&&b._render)b._render();};
@@ -487,7 +515,7 @@ const DEF=[['inventaire','📦 Inventaire du local','Ce qu’il reste dans notre
 const ED=new Set();let adding=false,S;
 function render(){document.getElementById('ngrid').innerHTML=(adding?`<div class="nz"><label class="nlab">Titre de la nouvelle zone<input class="ztitle" data-new="1" maxlength="60" placeholder="Ex. : Marché de Noël – gourmandises"></label><div class="acts"><button class="btn pri" data-a="create">Créer la zone</button><button class="btn" data-a="cancel-new">Annuler</button></div></div>`:'')+S.items.map(z=>`<div class="nz" data-id="${E2(z.id)}">
 <div class="cthead">${ED.has(z.id)?`<input class="ztitle" value="${E2(z.t)}" maxlength="60" aria-label="Titre de la zone">`:`<h3>${E2(z.t)}</h3>`}<span class="tools">${ED.has(z.id)?`<button class="tbtn" data-a="ok" title="Valider" aria-label="Valider le titre">${ic2('check')}</button>`:`<button class="tbtn" data-a="edit" title="Renommer" aria-label="Renommer ${E2(z.t)}">${ic2('pen')}</button>`}<button class="tbtn del" data-a="del" title="Supprimer" aria-label="Supprimer ${E2(z.t)}">${ic2('trash')}</button></span></div>
-<textarea data-note="z-${E2(z.id)}" placeholder="${E2(z.ph||'')}" aria-label="${E2(z.t)}"></textarea><span class="nst" data-nst="z-${E2(z.id)}"></span>${envBar('n',z)}</div>`).join('')||'<p class="fsub">Aucune zone. Ajoutez-en une.</p>';noteFill();}
+<textarea data-note="z-${E2(z.id)}" placeholder="${E2(z.ph||'')}" aria-label="${E2(z.t)}"></textarea><span class="nst" data-nst="z-${E2(z.id)}"></span>${pjBar('n',z)}${envBar('n',z)}</div>`).join('')||'<p class="fsub">Aucune zone. Ajoutez-en une.</p>';noteFill();}
 const box=document.getElementById('ngrid');box._render=render;
 S=store('zones',DEF,()=>guardRender('ngrid',render));
 document.getElementById('nadd').addEventListener('click',()=>{adding=true;render();const i=box.querySelector('[data-new]');if(i)i.focus();});
@@ -532,7 +560,7 @@ function render(){document.getElementById('tpbar').innerHTML=['Toutes',...GR].ma
  document.getElementById('tgrid').innerHTML=(adding?`<div class="tp" data-id=""><h3>Nouvelle lettre</h3>${formT({t:'',g:g==='Toutes'?'Parents':g})}<textarea data-f="x" placeholder="Texte de la lettre…"></textarea><div class="acts"><button class="btn pri" data-a="create">Ajouter la lettre</button><button class="btn" data-a="cancel-new">Annuler</button></div></div>`:'')+(V.map(p=>`<div class="tp" data-id="${E2(p.id)}">
 <div class="cthead">${ED.has(p.id)?`<div class="tform">${formT(p)}</div>`:`<div><h3>${E2(p.t)}</h3><span class="sub2">${E2(GL[p.g]||p.g)}</span></div>`}<span class="tools">${ED.has(p.id)?`<button class="tbtn" data-a="ok" title="Valider" aria-label="Valider">${ic2('check')}</button>`:`<button class="tbtn" data-a="edit" title="Renommer / changer le public" aria-label="Modifier ${E2(p.t)}">${ic2('pen')}</button>`}<button class="tbtn del" data-a="del" title="Supprimer" aria-label="Supprimer ${E2(p.t)}">${ic2('trash')}</button></span></div>
 <textarea data-x="1" aria-label="${E2(p.t)}">${E2(p.x)}</textarea><span class="nst" data-ts="${E2(p.id)}"></span>
-${envBar('l',p)}</div>`).join('')||(adding?'':'<p class="fsub">Aucune lettre dans cette vue.</p>'));}
+${pjBar('l',p)}${envBar('l',p)}</div>`).join('')||(adding?'':'<p class="fsub">Aucune lettre dans cette vue.</p>'));}
 const box=document.getElementById('tgrid');box._render=render;
 S=store('lettres',DEF,()=>guardRender('tgrid',render));
 document.getElementById('tpbar').addEventListener('click',ev=>{if(ev.target.closest('[data-new]')){adding=true;render();const i=box.querySelector('[data-f=t]');if(i)i.focus();return;}const b=ev.target.closest('[data-g]');if(!b)return;g=b.dataset.g;render();});
@@ -1784,5 +1812,5 @@ draw();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
 }
 </script><div id="dev-bandeau" style="position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#c2410c;color:#fff;font:700 13px Nunito,Arial,sans-serif;text-align:center;padding:6px 10px;box-shadow:0 -2px 8px rgba(0,0,0,.25)">🧪 VERSION DE TEST — données de test, séparées du vrai PELB · ne pas diffuser</div><script>document.title="[TEST] "+document.title;document.documentElement.style.paddingBottom="34px"</script>
-<script src="./installer.js?v=1796317607" data-racine="./" data-nom="PELB"></script>
+<script src="./installer.js?v=1796643078" data-racine="./" data-nom="PELB"></script>
 </body></html>
