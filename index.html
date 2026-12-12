@@ -211,8 +211,9 @@ input.auto{background:#eef6ee!important;color:#1d5b2a;font-weight:700}
 @media(max-width:700px){.clxr{grid-template-columns:1fr auto}.clxr .clxn,.clxr [data-ke]{grid-column:1/-1}}
 .wl{display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto;margin:8px 0}.wr{display:grid;grid-template-columns:minmax(0,1.6fr) auto minmax(0,.8fr) minmax(0,1.2fr);gap:6px;align-items:center;padding:6px 8px;border-radius:10px;background:#f7f9ff}.wr.todo{background:#fff7e6;outline:1px solid #f5c26b}.wn small{color:var(--mut)}.wsum{margin:4px 0}
 @media(max-width:700px){.wr{grid-template-columns:1fr 1fr}.wr .wn{grid-column:1/-1}}
+.srcb{color:#6b7591;font-size:12px;font-style:italic}
 </style><meta name="robots" content="noindex,nofollow">
-<meta name="version" content="2026-12-12 01:33">
+<meta name="version" content="2026-12-12 01:44">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1a2f6e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -267,9 +268,9 @@ input.auto{background:#eef6ee!important;color:#1d5b2a;font-weight:700}
 </div>
 <div id="orgview" hidden></div>
 <div class="toast" id="toast" role="status"></div>
-<script src="conf.js?v=1797035585"></script>
+<script src="conf.js?v=1797036288"></script>
 <script>window.ACCES={titre:"PELB",sous:"Parents d’élèves de l’école Louise de Bettignies · Parmain",logo:(document.querySelector(".brand img")||{}).src||"",lire:["L:","C:","V:","O:","P:"],infos:"infos/",voirInfos:"infos/",sync:["pelb-msg-v1","pelb-jalons-v1"],barre:".navin",avant:function(d){var C={},V={};Object.keys(d).forEach(function(k){var m=/^O:([A-Z]{2,6})\/(.+)$/.exec(k);if(m)(C[m[1]]=C[m[1]]||[]).push(d[k]);m=/^V:([A-Z]{2,6})\//.exec(k);if(m)V[m[1]]=1});window.PELB_CMD=C;window.PELB_VCODES=V;var P={};Object.keys(d).forEach(function(k){if(k.indexOf("P:")===0)P[k]=JSON.stringify(d[k])});window.PELB_PUB=P},avantDe:".navin a.chip[href$=frise]"};</script>
-<script src="acces.js?v=1797035585"></script>
+<script src="acces.js?v=1797036288"></script>
 <script type="text/plain" data-app>
 const SITE=location.href.replace(/[#?].*$/,"").replace(/[^\/]*$/,"");
 /* === Bons de commande en ligne et fichiers de suivi (kit « Bon de commande ») ===
@@ -421,11 +422,21 @@ const clxForNiv=(T,n)=>T.l.filter(k=>k.niv.includes(n));
 const clxNom=(T,id)=>{const k=clxById(T,id);return k?k.nom:'';};
 const nivNext=n=>{const i=NIVX.indexOf(n);return i<0?'':i===NIVX.length-1?'SORTIE':NIVX[i+1];};
 /* enfants d'une fiche : [{p:prénom, niv:'CE1' ou '', cl:id de classe ou ''}] — sinon lus dans les anciens champs eleve / classe */
+const nrm=x=>String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+const tel9=t=>{const d=String(t||'').replace(/\D/g,'');return d.length>=9?d.slice(-9):'';};
+/* enfants lus sur les bons de commande (base clients) : « Naïl Archimède (PS) » + classe du bon */
+function enfBons(c,T){const L=window.PELB_CLIR||[],t=tel9(c&&c.tel);if(!t)return null;const cr=L.find(x=>tel9(x.tel)===t);if(!cr)return null;
+ const kc=T.l.find(k=>(cr.classes||[]).some(x=>nrm(x).replace(/\s+/g,'')===nrm(k.nom).replace(/\s+/g,'')));
+ return (cr.eleves||[]).map(x=>{const m=String(x).match(/\(([A-Za-z0-9]{2,3})\)\s*$/),n=m&&NIVX.includes(m[1].toUpperCase())?m[1].toUpperCase():'';const p=String(x).replace(/\s*\(.*\)\s*$/,'').trim();
+  let cl=kc&&(!n||kc.niv.includes(n))?kc.id:'';if(!cl&&n){const k2=clxForNiv(T,n);if(k2.length===1)cl=k2[0].id;}return {p,niv:kc&&kc.niv.length===1&&!n?kc.niv[0]:n,cl,h:[],src:1};}).filter(e=>e.p&&!/commande suppl|classe illisible/i.test(e.p));}
 function enfOf(c,T){T=T||clxGet();if(c&&c.enf){try{const a=JSON.parse(c.enf);if(Array.isArray(a))return a.map(e=>({p:String(e.p||''),niv:NIVX.includes(e.niv)?e.niv:'',cl:String(e.cl||''),h:Array.isArray(e.h)?e.h:[]}));}catch(_){}}
- const cl=String(c&&c.classe||'').trim(),el=String(c&&c.eleve||'').trim();if(!cl&&!el)return [];
+ const cl=String(c&&c.classe||'').trim(),el=String(c&&c.eleve||'').trim();if(!cl&&!el){const B=enfBons(c,T);return B?B.map(b=>Object.assign({},b,{p:b.p})):[];}
  let niv='',id='';const up=cl.toUpperCase().replace(/\s+/g,'');
  if(NIVX.includes(up)){niv=up;const k=clxForNiv(T,up);if(k.length===1)id=k[0].id;}else{const k=T.l.find(x=>x.nom.toUpperCase().replace(/\s+/g,'')===up);if(k){id=k.id;if(k.niv.length===1)niv=k.niv[0];}}
- const noms=el?el.split(/\s*(?:\/|,|&|\bet\b)\s*/).filter(Boolean):[''];return noms.map(p=>({p,niv,cl:id,h:[]}));}
+ const noms=el?el.split(/\s*(?:\/|,|&|\bet\b)\s*/).filter(Boolean):[''];const E=noms.map(p=>({p,niv,cl:id,h:[]}));
+ const B=enfBons(c,T);if(B&&B.length){E.forEach((e,i)=>{const f=nrm(e.p).split(/\s+/)[0];const b=B.find(x=>f&&nrm(x.p).split(/\s+/)[0]===f)||(E.length===1&&B.length===1?B[0]:null);if(!b)return;
+  if(!e.p)e.p=b.p.split(/\s+/)[0];if(!e.niv&&b.niv&&(!e.cl||(clxById(T,e.cl)||{niv:[]}).niv.includes(b.niv))){e.niv=b.niv;e.src=1;}if(!e.cl&&b.cl){e.cl=b.cl;e.src=1;}});}
+ return E;}
 const clsOf=(c,T)=>{T=T||clxGet();const E=enfOf(c,T);return E.length?[...new Set(E.map(e=>clxNom(T,e.cl)).filter(Boolean))]:String(c&&c.classe||'').split(/\s*,\s*/).filter(Boolean);};
 const enfTxt=(E,T)=>E.map(e=>[e.p,e.niv,clxNom(T,e.cl)].filter(Boolean).join(' · ')).join(' ; ');
 /* ---- Fenêtre « SMS groupés » : destinataires pris dans les Coordonnées ---- */
@@ -486,7 +497,7 @@ ${grpAll().length?`<div class="w2 cgrp"><span>Groupes</span>${grpAll().map(g=>`<
 let S;
 /* Familles clientes des ventes (base C:clients/, filtrée 🔒 par le serveur) : affichées dans « 🛒 Clients ventes », sans doublon avec les Coordonnées. */
 const CLIV='🛒 Clients ventes';let CLIR=[];
-(async()=>{try{if(!(window.claude&&claude.use))return;const db=await claude.use('db');db.collection('clients').onSnapshot(sn=>{CLIR=sn.docs.map(d=>Object.assign({},d.data(),{id:d.id})).filter(x=>String(x.id).charAt(0)!=='_');guardRender('ctlist',render);},()=>{});}catch(_){}})();
+(async()=>{try{if(!(window.claude&&claude.use))return;const db=await claude.use('db');db.collection('clients').onSnapshot(sn=>{CLIR=sn.docs.map(d=>Object.assign({},d.data(),{id:d.id})).filter(x=>String(x.id).charAt(0)!=='_');window.PELB_CLIR=CLIR;guardRender('ctlist',render);},()=>{});}catch(_){}})();
 const n9=t=>{const d=String(t||'').replace(/\D/g,'');return d.length>=9?d.slice(-9):'';};
 function virt(){const T=new Set(S.items.map(c=>n9(c.tel)).filter(Boolean)),M=new Set(S.items.map(c=>String(c.mail||'').trim().toLowerCase()).filter(Boolean));
  const out=CLIR.filter(c=>!(n9(c.tel)&&T.has(n9(c.tel)))&&!(c.mail&&M.has(String(c.mail).trim().toLowerCase()))&&(n9(c.tel)||c.mail)).map(c=>({id:'cli-'+c.id,virt:1,nom:c.nom||'',prenom:c.prenom||'',tel:c.tel||'',mail:c.mail||'',eleve:(c.eleves||[]).join(', '),classe:(c.classes||[]).join(', '),resp:c.resp||'',ventes:Object.keys(c.ventes||{}).map(k=>(c.ventes[k]||{}).titre||k)}));
@@ -507,11 +518,11 @@ function render(){const L=S.items.filter(c=>String(c.id).charAt(0)!=='_'),s=q.tr
  const V=(cls===CLIV?VC:cls==='Toutes'?L.concat(VC):cls===SC?L.filter(sansC):cls===NP?L.filter(aPrec):cls.indexOf(KP)===0?L.filter(inK(cls.slice(KP.length))):cls.indexOf(GP)===0?L.filter(inG(cls)):[]).filter(c=>!s||[c.nom,c.prenom,c.eleve,c.classe,c.mail,c.tel,c.role,c.adresse].join(' ').toLowerCase().includes(s));VIS=V;
  const ci=document.getElementById('ctcls'),kc=cls.indexOf(KP)===0?clxById(T,cls.slice(KP.length)):null;
  ci.innerHTML=kc?`<b>🏫 ${E2(kc.nom)}</b>${kc.ens?` <span class="fsub">– ${E2(kc.ens)}</span>`:''}${kc.niv.length>1?`<span class="nivs"><button class="gchip${niv?'':' on'}" data-niv="">Tous (${L.filter(c=>(EN.get(c.id)||[]).some(e=>e.cl===kc.id)).length})</button>${kc.niv.map(n=>`<button class="gchip${niv===n?' on':''}" data-niv="${n}">${n} (${L.filter(c=>(EN.get(c.id)||[]).some(e=>e.cl===kc.id&&e.niv===n)).length})</button>`).join('')}</span>`:''}`:cls===NP?'<span class="fsub">Enfants rattachés à une classe double sans niveau : ouvrez la fiche (crayon) pour choisir GS ou CP, CE2 ou CM1…</span>':'';ci.hidden=!ci.innerHTML;
- document.getElementById('ctannee').textContent='Année '+T.annee;
+ document.getElementById('ctannee').textContent='Année '+T.annee;document.getElementById('clxbtn').hidden=!isRespE();if(!isRespE()){clxOpen=false;wiz=null;}
  clxPanel(T,L,EN);
  document.getElementById('ctcount').textContent=L.length+' contact'+(L.length>1?'s':'')+(VC.length?' · '+VC.length+' client'+(VC.length>1?'s':'')+' des ventes':'');
  document.getElementById('ctlist').innerHTML=(adding?`<div class="ct new"><b>Nouveau contact</b>${form({id:'',enf:cls.indexOf(KP)===0?JSON.stringify([{p:'',niv:niv||((clxById(T,cls.slice(KP.length))||{niv:[]}).niv.length===1?clxById(T,cls.slice(KP.length)).niv[0]:''),cl:cls.slice(KP.length)}]):'',grp:cls.indexOf(GP)===0?cls.slice(GP.length):''})}</div>`:'')+(V.length?V.map(c=>c.virt?vcard(c):ED.has(c.id)?`<div class="ct"><b>Modifier le contact</b>${form(c)}</div>`:`<div class="ct${PELB_SEL.has(c.id)?' sel':''}" data-id="${E2(c.id)}"><div class="cthead"><b><label class="csel" title="Cocher pour des SMS groupés"><input type="checkbox" data-csel="1"${PELB_SEL.has(c.id)?' checked':''} aria-label="Cocher ${E2(c.prenom)} ${E2(c.nom)}"></label>${E2(c.prenom)} ${E2(c.nom)}${c.resp===true||c.resp==='true'?' <span title="Visible uniquement par les Responsables">🔒</span>':''}</b><span class="tools"><button class="tbtn" data-a="edit" aria-label="Modifier ${E2(c.prenom)} ${E2(c.nom)}" title="Modifier">${ic2('pen')}</button><button class="tbtn del" data-a="del" aria-label="Supprimer ${E2(c.prenom)} ${E2(c.nom)}" title="Supprimer">${ic2('trash')}</button></span></div>
-<span class="sub">${[c.role&&E2(c.role),...(EN.get(c.id)||[]).map(e=>`${e.p?'Parent de '+E2(e.p):'Enfant'}${e.niv?' · '+e.niv:e.cl?' · <span class="nivq">niveau à préciser</span>':''}${e.cl?' · '+E2(clxNom(T,e.cl)):''}`)].filter(Boolean).join('<br>')}</span>${grpOf(c).length?`<span class="gtags">${grpOf(c).map(g=>`<span class="gtag">👥 ${E2(g)}</span>`).join('')}</span>`:''}
+<span class="sub">${[c.role&&E2(c.role),...(EN.get(c.id)||[]).map(e=>`${e.p?'Parent de '+E2(e.p):'Enfant'}${e.niv?' · '+e.niv:e.cl?' · <span class="nivq">niveau à préciser</span>':''}${e.cl?' · '+E2(clxNom(T,e.cl)):''}${e.src?' <span class="srcb" title="Déduit du bon de commande (même téléphone) : à confirmer en enregistrant la fiche">· d’après le bon</span>':''}`)].filter(Boolean).join('<br>')}</span>${grpOf(c).length?`<span class="gtags">${grpOf(c).map(g=>`<span class="gtag">👥 ${E2(g)}</span>`).join('')}</span>`:''}
 ${c.tel?`<span class="ln">📞 <a href="tel:${E2(intl(c.tel))}">${E2(fmt(c.tel))}</a></span>`:''}${c.mail?`<span class="ln">✉️ ${E2(c.mail)}</span>`:''}${c.adresse?`<span class="ln">🏠 ${E2(c.adresse)}</span>`:''}${c.chk?`<span class="chk">À vérifier : ${E2(c.chk)}</span>`:''}
 <div class="ctacts">${c.tel?`<a class="sbtn wa2" href="https://wa.me/${E2(intl(c.tel).replace('+',''))}" target="_blank" rel="noopener">WhatsApp</a><a class="sbtn" href="sms:${E2(intl(c.tel))}">SMS</a><a class="sbtn" href="tel:${E2(intl(c.tel))}">Appeler</a>`:''}${c.mail?`<a class="sbtn" href="mailto:${E2(c.mail)}">Mail</a>`:''}<button class="sbtn" data-a="vcf">Ajouter au tél.</button></div><span class="delask" hidden></span></div>`).join(''):(adding?'':cls.indexOf(GP)===0&&!s?'<p class="fsub">Ce groupe est vide : affichez « Toutes » (ou une classe), cochez les contacts, puis choisissez ce groupe et « 👥 Ajouter au groupe ».</p>':'<p class="fsub">Aucun contact ne correspond.</p>'));}
 function vcard(c){return `<div class="ct virt${PELB_SEL.has(c.id)?' sel':''}" data-id="${E2(c.id)}"><div class="cthead"><b><label class="csel" title="Cocher pour des SMS groupés"><input type="checkbox" data-csel="1"${PELB_SEL.has(c.id)?' checked':''} aria-label="Cocher ${E2(c.prenom)} ${E2(c.nom)}"></label>${E2(c.prenom)} ${E2(c.nom)}${c.resp===true||c.resp==='true'?' <span title="Visible uniquement par les Responsables">🔒</span>':''}</b><span class="vtag">🛒 Client ventes</span></div>
@@ -1922,5 +1933,5 @@ draw();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
 }
 </script><div id="dev-bandeau" style="position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#c2410c;color:#fff;font:700 13px Nunito,Arial,sans-serif;text-align:center;padding:6px 10px;box-shadow:0 -2px 8px rgba(0,0,0,.25)">🧪 VERSION DE TEST — données de test, séparées du vrai PELB · ne pas diffuser</div><script>document.title="[TEST] "+document.title;document.documentElement.style.paddingBottom="34px"</script>
-<script src="./installer.js?v=1797035585" data-racine="./" data-nom="PELB"></script>
+<script src="./installer.js?v=1797036288" data-racine="./" data-nom="PELB"></script>
 </body></html>
