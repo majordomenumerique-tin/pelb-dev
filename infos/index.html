@@ -32,9 +32,10 @@
 .frise{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:16px}.fhead{display:flex;justify-content:space-between;align-items:center;gap:10px}.fhead h2{margin:0;font-size:18px}.fsub{color:var(--mut);font-size:13px;margin:6px 0 8px}.fscroll{overflow-x:auto}.fscroll svg{display:block;min-width:620px;width:100%;height:auto;font-family:Nunito,Arial,sans-serif}
 .help{color:var(--mut);font-size:13px;margin:22px 0 40px}
 @media (max-width:620px){.card{grid-template-columns:1fr}.card .vis{max-width:260px}.next{grid-template-columns:80px 1fr}}
+.ecole{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 14px;margin-bottom:16px}.ecole summary{cursor:pointer;font-weight:800;font-size:17px;padding:4px 0}.ecole summary small{display:block;color:var(--mut);font-weight:600;font-size:13px}.ecole h3{font-size:16px;margin:14px 0 6px}.ecole ul{margin:4px 0;padding-left:18px}.ecole li{margin:4px 0}.ecole a{color:var(--pri);font-weight:800}.ectw{overflow-x:auto}.ect{border-collapse:collapse;width:100%;font-size:14px}.ect th,.ect td{border:1px solid var(--line);padding:6px 8px;text-align:center}.ect thead th{background:#eef2ff}.ect tbody th{background:#f6f8ff;white-space:nowrap}
 .badge.avenir{background:#e3f6ea;color:#11592c}</style>
 <meta name="robots" content="noindex,nofollow">
-<meta name="version" content="2026-12-13 03:04">
+<meta name="version" content="2026-12-13 03:15">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="../icone.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -44,14 +45,15 @@
 <main class="wrap">
   <section class="frise" id="frise" hidden><div class="fhead"><h2>📅 L’année en un coup d’œil</h2><button class="btn" id="ftog" aria-expanded="true">Masquer la frise</button></div><div id="fbody"><p class="fsub">Les temps forts de l’année à l’école Louise de Bettignies, de septembre à août.</p><div class="fscroll" id="fsvg"></div></div></section>
   <div id="next"></div>
+  <details class="ecole" id="ecole" hidden><summary>🏫 Infos pratiques de l’école <small>téléphones, portails, horaires, vacances</small></summary><div id="ecbody"></div></details>
   <div class="chips" id="chips"></div>
   <div id="list"><p class="empty">Chargement des infos…</p></div>
   <section class="annee" id="annee" hidden></section>
   <p class="help">Cette page présente les infos que l’association partage avec les familles. « Partager » envoie l’info à vos proches ; « Ajouter à mon agenda » l’inscrit dans votre calendrier ; « Bon de commande » ouvre la page de commande en ligne.</p>
 </main>
-<script src="../conf.js?v=1797127467"></script>
+<script src="../conf.js?v=1797128124"></script>
 <script>window.ACCES={titre:"PELB – Infos aux familles",sous:"Parents d’élèves de l’école Louise de Bettignies · Parmain",logo:"../logo.png",lire:["P:"],sync:[],barre:".top-in",lienInfos:location.origin+location.pathname,voirApp:"../",avant:function(d){window.INFOS=d}};</script>
-<script src="../acces.js?v=1797127467"></script>
+<script src="../acces.js?v=1797128124"></script>
 <script type="text/plain" data-app>
 (function () {
   "use strict";
@@ -132,10 +134,22 @@
     var mo = ev.target.closest("[data-more]"); if (mo) { var t = $("t-" + mo.dataset.more); t.classList.toggle("open"); mo.textContent = t.classList.contains("open") ? "Réduire" : "Lire la suite"; return; }
     var ic = ev.target.closest("[data-ics]"); if (ic) { var e = EV.filter(function (x) { return x.id === ic.dataset.ics; })[0]; if (e) ics(e); }
   });
+  /* Infos pratiques de l'école (publiées par l'équipe) */
+  (function () {
+    var o = D["P:ecole"]; if (!o || !o.vac) return;
+    var fd = function (x, l) { if (!x) return ""; var d = Dt(x); return isNaN(d) ? x : d.toLocaleDateString("fr-FR", l ? { weekday: "long", day: "numeric", month: "long", year: "numeric" } : { day: "numeric", month: "long", year: "numeric" }); };
+    var tel = function (n) { return "+33" + String(n || "").replace(/\D/g, "").replace(/^0/, ""); };
+    var h = "<h3>📍 " + esc(o.nom) + "</h3><p>" + esc(o.adr) + "</p><ul>" + (o.tels || []).filter(function (t) { return t.n; }).map(function (t) { return "<li><b>" + esc(t.l) + "</b>" + (t.h ? " <small>(" + esc(t.h) + ")</small>" : "") + ' : <a href="tel:' + esc(tel(t.n)) + '">' + esc(t.n) + "</a></li>"; }).join("") + "</ul>";
+    h += "<h3>🚪 Portails et horaires</h3><p class=\"fsub\">" + esc(o.jours) + '</p><div class="ectw"><table class="ect"><thead><tr><th></th>' + (o.cols || []).map(function (c) { return "<th>" + esc(c) + "</th>"; }).join("") + "</tr></thead><tbody>" + (o.port || []).map(function (r) { return "<tr><th>" + esc(r.p) + "</th>" + (o.cols || []).map(function (_, i) { return "<td>" + esc((r.c || [])[i] || "") + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div>";
+    h += "<h3>🏖️ Vacances scolaires " + esc(o.an) + "</h3><ul>" + o.vac.filter(function (v) { return v.d; }).map(function (v) { return "<li><b>" + esc(v.n) + "</b> : à partir du " + esc(fd(v.d)) + (v.r ? " · rentrée le " + esc(fd(v.r, 1)) : "") + "</li>"; }).join("") + (o.off || []).filter(function (x) { return x.d; }).map(function (x) { return "<li><b>" + esc(fd(x.d, 1)) + "</b> : " + esc(x.n) + "</li>"; }).join("") + "</ul>" + (o.note ? "<p>" + esc(o.note) + "</p>" : "");
+    if ((o.reu || []).length) h += "<h3>🤝 Réunions parents / enseignants de rentrée</h3><div class=\"ectw\"><table class=\"ect\"><thead><tr><th>Enseignant·e</th><th>Classe</th><th>Date</th><th>Heure</th></tr></thead><tbody>" + o.reu.map(function (r) { return "<tr><td>" + esc(r.e) + "</td><td>" + esc(r.c) + "</td><td>" + esc(fd(r.d, 1)) + "</td><td>" + esc(r.h) + "</td></tr>"; }).join("") + "</tbody></table></div>" + (o.reuN ? "<p class=\"fsub\">" + esc(o.reuN) + "</p>" : "");
+    h += "<h3>👩‍🏫 Équipe pédagogique</h3><ul>" + (o.eq || []).filter(function (x) { return x.n; }).map(function (x) { return "<li><b>" + esc(x.r) + "</b> : " + esc(x.n) + "</li>"; }).join("") + "</ul>";
+    $("ecbody").innerHTML = h; $("ecole").hidden = false;
+  })();
   dessiner();
 })();
 </script>
 <div id="dev-bandeau" style="position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#c2410c;color:#fff;font:700 13px Nunito,Arial,sans-serif;text-align:center;padding:6px 10px;box-shadow:0 -2px 8px rgba(0,0,0,.25)">🧪 VERSION DE TEST — données de test, séparées du vrai PELB · ne pas diffuser</div><script>document.title="[TEST] "+document.title;document.documentElement.style.paddingBottom="34px"</script>
-<script src="../installer.js?v=1797127467" data-racine="../" data-nom="PELB Familles"></script>
+<script src="../installer.js?v=1797128124" data-racine="../" data-nom="PELB Familles"></script>
 </body>
 </html>
