@@ -215,7 +215,7 @@ input.auto{background:#eef6ee!important;color:#1d5b2a;font-weight:700}
 .ecg{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ecb{background:#fff;border:1px solid var(--line,#dfe4f1);border-radius:14px;padding:12px 14px;margin-bottom:12px}.ecb h3{margin:0 0 6px;font-size:17px}.ecb ul{margin:4px 0;padding-left:18px}.ecb li{margin:3px 0}.ectw{overflow-x:auto}.ect{border-collapse:collapse;width:100%;font-size:14px}.ect th,.ect td{border:1px solid #d8deee;padding:6px 8px;text-align:center}.ect thead th{background:#eef2ff}.ect tbody th{background:#f6f8ff;white-space:nowrap}.ecf h4{margin:14px 0 6px}.ecr{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}.ecr input{flex:1 1 140px;min-width:0;padding:7px 9px;border:1px solid #c9d1e6;border-radius:8px;font:inherit}.ecr2{display:flex;gap:8px;flex-wrap:wrap}.ecr2 label,.ecf>label{display:flex;flex-direction:column;font-weight:700;font-size:13px;gap:3px}.ecr2 .wide{flex:1 1 300px}.ecf input[data-eg],.ecf textarea{padding:7px 9px;border:1px solid #c9d1e6;border-radius:8px;font:inherit;width:100%}@media(max-width:700px){.ecg{grid-template-columns:1fr}}
 .ctcpt{background:#f6f8ff;border:1px solid #d8deee;border-radius:12px;padding:10px 14px;margin:2px 0 12px;font-size:14px;line-height:1.6}.ctcpt .cpth{font-size:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ctcpt select{font:700 15px Nunito,sans-serif;padding:4px 8px;border-radius:8px;border:1px solid #c9d1e6;background:#fff}.ctcpt .nvl{font-weight:700;color:var(--mut)}.ctcpt .warnt{color:#a15c00}.ctniv{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:2px 0 10px}.ctniv .nvl,.bknv{font-weight:700;font-size:13px;color:var(--mut);margin-right:2px}.bknv{width:100%;margin-top:6px}.ctniv .gchip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:600 14px Nunito,sans-serif;cursor:pointer;min-height:36px}.ctniv .gchip.on{background:var(--blue);color:#fff;border-color:var(--blue)}.ctniv .gchip:disabled{opacity:.45;cursor:default}
 </style><meta name="robots" content="noindex,nofollow">
-<meta name="version" content="2026-12-13 03:15">
+<meta name="version" content="2026-12-13 19:25">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1a2f6e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -274,9 +274,9 @@ input.auto{background:#eef6ee!important;color:#1d5b2a;font-weight:700}
 </div>
 <div id="orgview" hidden></div>
 <div class="toast" id="toast" role="status"></div>
-<script src="conf.js?v=1797128124"></script>
+<script src="conf.js?v=1797186358"></script>
 <script>window.ACCES={titre:"PELB",sous:"Parents d’élèves de l’école Louise de Bettignies · Parmain",logo:(document.querySelector(".brand img")||{}).src||"",lire:["L:","C:","V:","O:","P:"],infos:"infos/",voirInfos:"infos/",sync:["pelb-msg-v1","pelb-jalons-v1"],barre:".navin",avant:function(d){var C={},V={};Object.keys(d).forEach(function(k){var m=/^O:([A-Z]{2,6})\/(.+)$/.exec(k);if(m)(C[m[1]]=C[m[1]]||[]).push(d[k]);m=/^V:([A-Z]{2,6})\//.exec(k);if(m)V[m[1]]=1});window.PELB_CMD=C;window.PELB_VCODES=V;var P={};Object.keys(d).forEach(function(k){if(k.indexOf("P:")===0)P[k]=JSON.stringify(d[k])});window.PELB_PUB=P},avantDe:".navin a.chip[href$=frise]"};</script>
-<script src="acces.js?v=1797128124"></script>
+<script src="acces.js?v=1797186358"></script>
 <script type="text/plain" data-app>
 const SITE=location.href.replace(/[#?].*$/,"").replace(/[^\/]*$/,"");
 /* === Bons de commande en ligne et fichiers de suivi (kit « Bon de commande ») ===
@@ -499,8 +499,8 @@ const ensSplit=x=>String(x||'').split(/\s*(?:,|;|\/|&|\bet\b)\s*/).map(v=>v.trim
 const ensOf=(c,T)=>{T=T||clxGet();if(c&&c.virt){const cs=String(c.classe||'').split(/\s*,\s*/);return [...new Set(T.l.filter(k=>cs.includes(k.nom)).flatMap(k=>ensSplit(k.ens)))];}const ids=new Set(enfOf(c,T).map(e=>e.cl).filter(Boolean));return [...new Set(T.l.filter(k=>ids.has(k.id)).flatMap(k=>ensSplit(k.ens)))];};
 const pNorm=x=>String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z\s-]/g,' ').trim();
 /* Élèves d'une année, sans doublon (un enfant présent sur les fiches de ses deux parents ne compte qu'une fois) : année en cours = fiches ; années passées = historique du passage d'année */
-function elevesAn(L,T,an){const M=new Map();const add=(p,niv,cln)=>{const f=pNorm(p).split(/\s+/)[0];if(!f)return;const k=f+'|'+(cln||'');const o=M.get(k);if(!o)M.set(k,{p,niv:niv||'',cl:cln||''});else if(!o.niv&&niv)o.niv=niv;};
- L.forEach(c=>{if(an===T.annee)enfOf(c,T).forEach(e=>add(e.p,e.niv,clxNom(T,e.cl)));else{enfOf(c,T).forEach(e=>(e.h||[]).filter(x=>x&&x.a===an).forEach(x=>add(e.p,x.niv,x.cl)));let A=[];try{A=JSON.parse(c.anc||'[]');}catch(_){}A.filter(x=>x&&x.a===an).forEach(x=>add(x.p,x.niv,x.cl));}});return [...M.values()];}
+function elevesAn(L,T,an){const M=new Map();let cid='';const add=(p,niv,cln)=>{const f=pNorm(p).split(/\s+/)[0];if(!f)return;const k=(/^enfant a preciser/.test(pNorm(p))?'?'+(cid||Math.random()):f)+'|'+(cln||'');const o=M.get(k);if(!o)M.set(k,{p,niv:niv||'',cl:cln||''});else if(!o.niv&&niv)o.niv=niv;};
+ L.forEach(c=>{cid=c.id;if(an===T.annee)enfOf(c,T).forEach(e=>add(e.p,e.niv,clxNom(T,e.cl)));else{enfOf(c,T).forEach(e=>(e.h||[]).filter(x=>x&&x.a===an).forEach(x=>add(e.p,x.niv,x.cl)));let A=[];try{A=JSON.parse(c.anc||'[]');}catch(_){}A.filter(x=>x&&x.a===an).forEach(x=>add(x.p,x.niv,x.cl));}});return [...M.values()];}
 function anneesEl(L,T){const S2=new Set([T.annee]);L.forEach(c=>{enfOf(c,T).forEach(e=>(e.h||[]).forEach(x=>x&&x.a&&S2.add(x.a)));let A=[];try{A=JSON.parse(c.anc||'[]');}catch(_){}A.forEach(x=>x&&x.a&&S2.add(x.a));});return [...S2].sort().reverse();}
 let cptAn='';
 const nivsOf=(c,T)=>{if(c&&c.virt){const m=String(c.eleve||'').match(/\(([A-Z0-9]{2,3})\)/g)||[];return m.map(x=>x.slice(1,-1)).filter(x=>NIVX.includes(x));}return [...new Set(enfOf(c,T).map(e=>e.niv).filter(Boolean))];};
@@ -2012,5 +2012,5 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
 document.addEventListener('pelb-ecole',()=>draw());
 }
 </script><div id="dev-bandeau" style="position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#c2410c;color:#fff;font:700 13px Nunito,Arial,sans-serif;text-align:center;padding:6px 10px;box-shadow:0 -2px 8px rgba(0,0,0,.25)">🧪 VERSION DE TEST — données de test, séparées du vrai PELB · ne pas diffuser</div><script>document.title="[TEST] "+document.title;document.documentElement.style.paddingBottom="34px"</script>
-<script src="./installer.js?v=1797128124" data-racine="./" data-nom="PELB"></script>
+<script src="./installer.js?v=1797186358" data-racine="./" data-nom="PELB"></script>
 </body></html>
