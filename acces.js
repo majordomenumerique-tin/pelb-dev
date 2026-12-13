@@ -35,7 +35,7 @@
     ".acode{font:800 38px ui-monospace,monospace;letter-spacing:8px;text-align:center;background:#f6f8fd;border:2px dashed #2b54c8;border-radius:12px;padding:12px;margin:10px 0}.ugrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}@media(max-width:520px){.ugrid{grid-template-columns:1fr}}" +
     ".roles{font-size:13.5px;color:#56617d;margin:6px 0 0;padding-left:18px}.jl{font-size:13px;border-bottom:1px solid #d8deee;padding:6px 0}.jl small{color:#56617d}" +
     "#atoast{position:fixed;left:50%;transform:translateX(-50%);bottom:70px;z-index:70;background:#14213f;color:#fff;border-radius:12px;padding:10px 16px;font:700 14px Nunito,system-ui,sans-serif;display:none;max-width:90vw}#atoast.on{display:block}" +
-    "@media(max-width:700px){.ubtn small,.ubtn .unom{display:none}}.ainscr{margin-top:16px;padding:12px;border:1px dashed #b9c4e4;border-radius:12px;background:#f6f8ff}.ainscr .abtn{margin-top:8px}.ainv{margin:12px 0;padding:12px;border-radius:12px;background:#f6f8ff;border:1px solid #d8deee}.ainv h3{margin-top:0}.afam{margin-top:14px}.afam summary{cursor:pointer;font-weight:800;padding:8px 0}a.abtn{display:block;text-align:center;text-decoration:none;box-sizing:border-box}.abtn.wa{background:#1fa855;color:#fff;border-color:#1fa855}";
+    "#uret{flex:none}.top-in>.brand{min-width:0}.top-in>.brand>div{min-width:0;overflow-wrap:anywhere}@media(max-width:400px){.top-in>.brand b{font-size:16px!important;line-height:1.15}}@media(max-width:700px){.ubtn small,.ubtn .unom{display:none}#uret{padding:6px 10px!important;font-size:13px!important}}.ainscr{margin-top:16px;padding:12px;border:1px dashed #b9c4e4;border-radius:12px;background:#f6f8ff}.ainscr .abtn{margin-top:8px}.ainv{margin:12px 0;padding:12px;border-radius:12px;background:#f6f8ff;border:1px solid #d8deee}.ainv h3{margin-top:0}.afam{margin-top:14px}.afam summary{cursor:pointer;font-weight:800;padding:8px 0}a.abtn{display:block;text-align:center;text-decoration:none;box-sizing:border-box}.abtn.wa{background:#1fa855;color:#fff;border-color:#1fa855}";
 
   function appel(a, args, ok, ko) {
     if (!EXEC) return ko("Le serveur n'est pas encore relié à cette page.");
@@ -259,10 +259,10 @@
     var av = A.avantDe ? document.querySelector(A.avantDe) : null;
     if (av && av.parentNode) { b.style.marginLeft = "0"; av.parentNode.insertBefore(b, av); } else (n || document.body).appendChild(b);
     /* Équipe sur la page des familles : bouton visible pour revenir à l'outil */
-    var lien = A.voirApp && ME.role !== "information" ? [A.voirApp, "← Outil PELB"] : A.voirInfos && equipeInfos() ? [A.voirInfos, "👪 Page des familles"] : null;
+    var lien = A.voirApp && ME.role !== "information" ? [A.voirApp, "← Outil PELB"] : A.voirApp && !/\/infos\//.test(location.pathname) ? [A.voirApp.replace(/\/?$/, "/") + "infos/", "← PELB"] : A.voirInfos && equipeInfos() ? [A.voirInfos, "👪 Page des familles"] : null;
     if (lien) {
       var r = document.createElement("a"); r.id = "uret"; r.href = lien[0]; r.textContent = lien[1];
-      if (lien[0] === A.voirApp) {
+      if (lien[0].indexOf(A.voirApp || "\u0000") === 0) {
         r.style.cssText = "margin-left:auto;background:#fff;color:#1a2f6e;border-radius:999px;padding:7px 14px;font:800 14px Nunito,system-ui,sans-serif;text-decoration:none;white-space:nowrap";
         b.parentNode.insertBefore(r, b); b.style.marginLeft = "8px";
       } else { /* dans l'outil : même style que le bouton du compte, juste avant lui */
