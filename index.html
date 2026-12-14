@@ -217,7 +217,7 @@ input.auto{background:#eef6ee!important;color:#1d5b2a;font-weight:700}
 .lepan{margin-top:10px;border-top:1px solid #d8deee;padding-top:10px}.lebar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}.legr h4{margin:12px 0 4px;font-size:16px}.legr h4 small{font-weight:600;color:var(--mut)}.legr ol{margin:2px 0 8px;padding-left:24px}.legr li{margin:2px 0}.lesub{font-weight:800;color:#3a4466;margin:6px 0 2px}.lecl{font-size:12px;border:1px solid #c9d1e6;border-radius:6px;padding:0 5px;background:#fff}#cptlist{margin-left:auto;padding:6px 12px}
 .ctcpt{background:#f6f8ff;border:1px solid #d8deee;border-radius:12px;padding:10px 14px;margin:2px 0 12px;font-size:14px;line-height:1.6}.ctcpt .cpth{font-size:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ctcpt select{font:700 15px Nunito,sans-serif;padding:4px 8px;border-radius:8px;border:1px solid #c9d1e6;background:#fff}.ctcpt .nvl{font-weight:700;color:var(--mut)}.ctcpt .warnt{color:#a15c00}.ctniv{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:2px 0 10px}.ctniv .nvl,.bknv{font-weight:700;font-size:13px;color:var(--mut);margin-right:2px}.bknv{width:100%;margin-top:6px}.ctniv .gchip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:600 14px Nunito,sans-serif;cursor:pointer;min-height:36px}.ctniv .gchip.on{background:var(--blue);color:#fff;border-color:var(--blue)}.ctniv .gchip:disabled{opacity:.45;cursor:default}
 </style><meta name="robots" content="noindex,nofollow">
-<meta name="version" content="2026-12-14 13:20">
+<meta name="version" content="2026-12-14 13:57">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1a2f6e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -276,9 +276,9 @@ input.auto{background:#eef6ee!important;color:#1d5b2a;font-weight:700}
 </div>
 <div id="orgview" hidden></div>
 <div class="toast" id="toast" role="status"></div>
-<script src="conf.js?v=1797250857"></script>
+<script src="conf.js?v=1797253071"></script>
 <script>window.ACCES={titre:"PELB",sous:"Parents d’élèves de l’école Louise de Bettignies · Parmain",logo:(document.querySelector(".brand img")||{}).src||"",lire:["L:","C:","V:","O:","P:"],infos:"infos/",voirInfos:"infos/",sync:["pelb-msg-v1","pelb-jalons-v1"],barre:".navin",avant:function(d){var C={},V={};Object.keys(d).forEach(function(k){var m=/^O:([A-Z]{2,6})\/(.+)$/.exec(k);if(m)(C[m[1]]=C[m[1]]||[]).push(d[k]);m=/^V:([A-Z]{2,6})\//.exec(k);if(m)V[m[1]]=1});window.PELB_CMD=C;window.PELB_VCODES=V;var P={};Object.keys(d).forEach(function(k){if(k.indexOf("P:")===0)P[k]=JSON.stringify(d[k])});window.PELB_PUB=P},avantDe:".navin a.chip[href$=frise]"};</script>
-<script src="acces.js?v=1797250857"></script>
+<script src="acces.js?v=1797253071"></script>
 <script type="text/plain" data-app>
 const SITE=location.href.replace(/[#?].*$/,"").replace(/[^\/]*$/,"");
 /* === Bons de commande en ligne et fichiers de suivi (kit « Bon de commande ») ===
@@ -562,6 +562,7 @@ let BK={cats:new Set(),q:'',pick:new Set(),cb:null};
 const bkAll=()=>{const s=(window.PELB_STORES||{}).contacts;return (s?s.items.filter(c=>String(c.id).charAt(0)!=='_'&&okTelE(c.tel)):[]).concat((window.PELB_VCL||[]).filter(c=>okTelE(c.tel)).map(c=>Object.assign({},c,{classe:'🛒 Clients ventes'})));};
 const bkName=c=>((c.prenom||'')+' '+(c.nom||'')).trim()||c.eleve||'Contact';
 const bkCls=c=>{const a=c.virt?String(c.classe||'').split(/\s*,\s*/).filter(Boolean):clsOf(c);return a.length?a:['Sans classe'];};
+const bkIn=(c,v)=>bkCls(c).includes(v)||nivsOf(c).some(n=>'n:'+n===v)||ensOf(c).some(n=>'e:'+n===v)||grpOf(c).some(g=>'g:'+g===v);
 const bkShown=()=>{const q=BK.q.toLowerCase();return bkAll().filter(c=>(!BK.cats.size||bkCls(c).some(x=>BK.cats.has(x))||nivsOf(c).some(n=>BK.cats.has('n:'+n))||ensOf(c).some(n=>BK.cats.has('e:'+n))||grpOf(c).some(g=>BK.cats.has('g:'+g)))&&(!q||[c.nom,c.prenom,c.eleve,c.classe,c.tel,c.role].join(' ').toLowerCase().includes(q))).sort((a,b)=>bkName(a).localeCompare(bkName(b),'fr'));};
 function PELB_BULK(body,title,cb){let ov=document.getElementById('bulkov');if(!ov){ov=document.createElement('div');ov.id='bulkov';ov.className='bulkov';document.body.appendChild(ov);}
  BK={cats:new Set(),q:'',pick:new Set([...PELB_SEL].filter(id=>bkAll().some(c=>c.id===id))),cb:cb||null};
@@ -580,7 +581,7 @@ document.addEventListener('input',ev=>{if(ev.target.id==='bk-q'){BK.q=ev.target.
 document.addEventListener('change',ev=>{const p=ev.target.dataset&&ev.target.dataset.bkp;if(p==null)return;if(ev.target.checked)BK.pick.add(p);else BK.pick.delete(p);bkDraw();});
 document.addEventListener('click',async ev=>{const ov=document.getElementById('bulkov');if(!ov||ov.hidden)return;
  if(ev.target===ov){ov.hidden=true;return;}
- const c=ev.target.closest('[data-bkc]');if(c){ev.preventDefault();const v=c.dataset.bkc;if(!v)BK.cats.clear();else if(BK.cats.has(v))BK.cats.delete(v);else BK.cats.add(v);bkDraw();return;}
+ const c=ev.target.closest('[data-bkc]');if(c){ev.preventDefault();const v=c.dataset.bkc;if(!v)BK.cats.clear();else if(BK.cats.has(v)){BK.cats.delete(v);/* décoche les parents de ce choix, sauf s'ils relèvent d'un autre choix encore actif */bkAll().forEach(x=>{if(bkIn(x,v)&&![...BK.cats].some(o=>bkIn(x,o)))BK.pick.delete(x.id);});}else{BK.cats.add(v);/* coche directement les parents de ce choix */bkAll().forEach(x=>{if(bkIn(x,v)&&x.tel)BK.pick.add(x.id);});}bkDraw();return;}
  const b=ev.target.closest('[data-bk]');if(!b)return;const x=b.dataset.bk,m=document.getElementById('bk-msg').value;
  if(x==='x'){ev.preventDefault();ov.hidden=true;return;}
  if(x==='all'){ev.preventDefault();bkShown().forEach(c=>BK.pick.add(c.id));bkDraw();return;}
@@ -2079,5 +2080,5 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
 document.addEventListener('pelb-ecole',()=>draw());
 }
 </script><div id="dev-bandeau" style="position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#c2410c;color:#fff;font:700 13px Nunito,Arial,sans-serif;text-align:center;padding:6px 10px;box-shadow:0 -2px 8px rgba(0,0,0,.25)">🧪 VERSION DE TEST — données de test, séparées du vrai PELB · ne pas diffuser</div><script>document.title="[TEST] "+document.title;document.documentElement.style.paddingBottom="34px"</script>
-<script src="./installer.js?v=1797250857" data-racine="./" data-nom="PELB"></script>
+<script src="./installer.js?v=1797253071" data-racine="./" data-nom="PELB"></script>
 </body></html>
