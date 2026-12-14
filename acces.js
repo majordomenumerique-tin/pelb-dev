@@ -148,21 +148,27 @@
       if (ME.role === "information" && A.infos) { location.replace(A.infos); return; }
       Object.keys(o.docs).forEach(function (k) { LAST[k] = JSON.stringify(o.docs[k]); });
       var R = ranger(o.docs); COLL = R.coll;
-      SYNC.forEach(function (k) { var l = R.loc[k]; if (!l) lsRem(k); else lsSet(k, JSON.stringify(l.obj || l.tout)); });
+      /* Modifications faites hors ligne ou non envoyées (marque pelbDirty) : on les garde et on les envoie, au lieu de les écraser */
+      var dirty = lsGet("pelbDirty") === "1", garder = {};
+      if (dirty && ME.role !== "lecture") { var cur0 = etatLocal(); Object.keys(cur0).forEach(function (k) { if (LAST[k] !== JSON.stringify(cur0[k])) garder[k.split(":")[1]] = 1; }); }
+      SYNC.forEach(function (k) { if (garder[k]) return; var l = R.loc[k]; if (!l) lsRem(k); else lsSet(k, JSON.stringify(l.obj || l.tout)); });
+      if (!Object.keys(garder).length) lsRem("pelbDirty");
       document.body.classList.remove("locked"); started = true;
+      if (Object.keys(garder).length) setTimeout(envoyer, 400);
       if (ME.role === "lecture") document.body.classList.add("ro");
       if (typeof A.avant === "function") { try { A.avant(o.docs, ME); } catch (x) { console.error(x); } }
       [].forEach.call(document.querySelectorAll('script[type="text/plain"][data-app]'), function (s) {
         var n = document.createElement("script"); if (s.dataset.src) { n.src = s.dataset.src; n.async = false; } else n.text = s.textContent; s.parentNode.replaceChild(n, s);
       });
-      barreUtilisateur(); setInterval(verifier, 30000);
+      barreUtilisateur(); setInterval(verifier, 15000);
+      try { var sy = sessionStorage.getItem("pelbScroll"); if (sy) { sessionStorage.removeItem("pelbScroll"); setTimeout(function () { window.scrollTo(0, +sy || 0); }, 600); } } catch (x) {}
       document.addEventListener("visibilitychange", function () { if (!document.hidden) verifier(); });
     }).catch(function (e) { if (String(e.message).indexOf("SESSION") < 0 && !ME) body('<div class="amsg err">' + esc(e.message) + '</div><button class="abtn pri" onclick="location.reload()">Réessayer</button>'); });
   }
 
   /* ---------- Envoi des modifications des clés partagées ---------- */
   var tmr = null, pending = false, sending = false;
-  function planifier() { pending = true; clearTimeout(tmr); tmr = setTimeout(envoyer, 700); }
+  function planifier() { pending = true; lsSet("pelbDirty", "1"); clearTimeout(tmr); tmr = setTimeout(envoyer, 700); }
   function envoyer() {
     if (!started || !ME) return; if (sending) { planifier(); return; } pending = false;
     var cur = etatLocal(), ops = [];
@@ -173,13 +179,28 @@
     sending = true; etat("Enregistrement…");
     run("ecrireLot", [ops.map(function (o) { return { k: o.k, v: o.v }; })]).then(function (r) {
       ops.forEach(function (o) { if (o.v == null) delete LAST[o.k]; else LAST[o.k] = o.s; }); REV = r.rev; mine[r.rev] = 1; sending = false; etat("");
+      if (!pending) lsRem("pelbDirty");
     }).catch(function (e) { sending = false; etat(""); toast("Non enregistré : " + e.message); });
   }
   if (ls && SYNC.length) {
-    try {
-      ls.setItem = function (k, v) { lsSet(k, v); if (started && SYNC.indexOf(k) >= 0) planifier(); };
-      ls.removeItem = function (k) { lsRem(k); if (started && SYNC.indexOf(k) >= 0) planifier(); };
-    } catch (x) {}
+    var fSet = function (k, v) { lsSet(k, v); if (started && SYNC.indexOf(k) >= 0) planifier(); };
+    var fRem = function (k) { lsRem(k); if (started && SYNC.indexOf(k) >= 0) planifier(); };
+    try { ls.setItem = fSet; ls.removeItem = fRem; } catch (x) {}
+    /* Safari (iPhone, iPad, Mac) ignore le remplacement direct : on intercepte aussi au niveau du prototype */
+    if (ls.setItem !== fSet) {
+      try {
+        var pS = Storage.prototype.setItem, pR = Storage.prototype.removeItem;
+        Storage.prototype.setItem = function (k, v) { if (this === ls) return fSet(String(k), String(v)); return pS.call(this, k, v); };
+        Storage.prototype.removeItem = function (k) { if (this === ls) return fRem(String(k)); return pR.call(this, k); };
+      } catch (x) {}
+    }
+    /* Filet de sécurité : toute différence entre l'état local et le dernier état envoyé part toutes les 3 s et à la fermeture */
+    var verifLocal = function () { if (!started || !ME || sending || pending || ME.role === "lecture") return; var cur = etatLocal(), diff = false;
+      Object.keys(cur).forEach(function (k) { if (LAST[k] !== JSON.stringify(cur[k])) diff = true; });
+      if (diff) { lsSet("pelbDirty", "1"); envoyer(); } };
+    setInterval(verifLocal, 3000);
+    document.addEventListener("visibilitychange", function () { if (document.hidden) verifLocal(); });
+    window.addEventListener("pagehide", verifLocal);
   }
   window.addEventListener("beforeunload", function (e) { if (pending || sending) { envoyer(); e.preventDefault(); e.returnValue = ""; } });
 
@@ -238,6 +259,11 @@
           Object.keys(LAST).forEach(function (k) { if (!/^L:/.test(k)) delete LAST[k]; });
           Object.keys(o.docs).forEach(function (k) { if (!/^L:/.test(k)) LAST[k] = JSON.stringify(o.docs[k]); });
           Object.keys(touch).forEach(function (c) { COLL[c] = R.coll[c] || {}; emit(c); });
+        }
+        var saisie = function () { var a = document.activeElement; return !!a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable); };
+        if (locChange && !pending && !sending && !saisie() && !document.querySelector("dialog[open],.modal.open")) {
+          var cur1 = etatLocal(), propre = true; Object.keys(cur1).forEach(function (k) { if (LAST[k] !== JSON.stringify(cur1[k])) propre = false; });
+          if (propre) { try { sessionStorage.setItem("pelbScroll", String(window.scrollY || 0)); } catch (x) {} location.reload(); return; }
         }
         if (locChange && vu !== v.rev) {
           vu = v.rev; var b = $("syncb"); if (!b) { b = document.createElement("div"); b.id = "syncb"; b.className = "syncb"; document.body.appendChild(b); }
