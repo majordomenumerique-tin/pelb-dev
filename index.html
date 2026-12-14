@@ -212,12 +212,12 @@ input.auto{background:#eef6ee!important;color:#1d5b2a;font-weight:700}
 .wl{display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto;margin:8px 0}.wr{display:grid;grid-template-columns:minmax(0,1.6fr) auto minmax(0,.8fr) minmax(0,1.2fr);gap:6px;align-items:center;padding:6px 8px;border-radius:10px;background:#f7f9ff}.wr.todo{background:#fff7e6;outline:1px solid #f5c26b}.wn small{color:var(--mut)}.wsum{margin:4px 0}
 @media(max-width:700px){.wr{grid-template-columns:1fr 1fr}.wr .wn{grid-column:1/-1}}
 .srcb{color:#6b7591;font-size:12px;font-style:italic}
-.vacwarn{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff4e0;border:1px solid #f0c27a;color:#6b4300;border-radius:12px;padding:10px 14px;margin:0 0 12px}.vacwarn[hidden]{display:none}.vacwarn span{flex:1 1 260px}.wvac .ecr input{flex:1 1 140px}
+.vacwarn{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff4e0;border:1px solid #f0c27a;color:#6b4300;border-radius:12px;padding:10px 14px;margin:0 0 12px}.vacwarn[hidden]{display:none}.vacwarn span{flex:1 1 260px}.vacprop{flex:1 1 100%}.vacprop ul{margin:6px 0;padding-left:20px}.vacprop .acts{display:flex;gap:8px;flex-wrap:wrap}.wvac .ecr input{flex:1 1 140px}
 .ecg{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ecb{background:#fff;border:1px solid var(--line,#dfe4f1);border-radius:14px;padding:12px 14px;margin-bottom:12px}.ecb h3{margin:0 0 6px;font-size:17px}.ecb ul{margin:4px 0;padding-left:18px}.ecb li{margin:3px 0}.ectw{overflow-x:auto}.ect{border-collapse:collapse;width:100%;font-size:14px}.ect th,.ect td{border:1px solid #d8deee;padding:6px 8px;text-align:center}.ect thead th{background:#eef2ff}.ect tbody th{background:#f6f8ff;white-space:nowrap}.ecf h4{margin:14px 0 6px}.ecr{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}.ecr input{flex:1 1 140px;min-width:0;padding:7px 9px;border:1px solid #c9d1e6;border-radius:8px;font:inherit}.ecr2{display:flex;gap:8px;flex-wrap:wrap}.ecr2 label,.ecf>label{display:flex;flex-direction:column;font-weight:700;font-size:13px;gap:3px}.ecr2 .wide{flex:1 1 300px}.ecf input[data-eg],.ecf textarea{padding:7px 9px;border:1px solid #c9d1e6;border-radius:8px;font:inherit;width:100%}@media(max-width:700px){.ecg{grid-template-columns:1fr}}
 .lepan{margin-top:10px;border-top:1px solid #d8deee;padding-top:10px}.lebar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}.legr h4{margin:12px 0 4px;font-size:16px}.legr h4 small{font-weight:600;color:var(--mut)}.legr ol{margin:2px 0 8px;padding-left:24px}.legr li{margin:2px 0}.lesub{font-weight:800;color:#3a4466;margin:6px 0 2px}.lecl{font-size:12px;border:1px solid #c9d1e6;border-radius:6px;padding:0 5px;background:#fff}#cptlist{margin-left:auto;padding:6px 12px}
 .ctcpt{background:#f6f8ff;border:1px solid #d8deee;border-radius:12px;padding:10px 14px;margin:2px 0 12px;font-size:14px;line-height:1.6}.ctcpt .cpth{font-size:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ctcpt select{font:700 15px Nunito,sans-serif;padding:4px 8px;border-radius:8px;border:1px solid #c9d1e6;background:#fff}.ctcpt .nvl{font-weight:700;color:var(--mut)}.ctcpt .warnt{color:#a15c00}.ctniv{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:2px 0 10px}.ctniv .nvl,.bknv{font-weight:700;font-size:13px;color:var(--mut);margin-right:2px}.bknv{width:100%;margin-top:6px}.ctniv .gchip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:600 14px Nunito,sans-serif;cursor:pointer;min-height:36px}.ctniv .gchip.on{background:var(--blue);color:#fff;border-color:var(--blue)}.ctniv .gchip:disabled{opacity:.45;cursor:default}
 </style><meta name="robots" content="noindex,nofollow">
-<meta name="version" content="2026-12-14 01:53">
+<meta name="version" content="2026-12-14 01:57">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1a2f6e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -276,9 +276,9 @@ input.auto{background:#eef6ee!important;color:#1d5b2a;font-weight:700}
 </div>
 <div id="orgview" hidden></div>
 <div class="toast" id="toast" role="status"></div>
-<script src="conf.js?v=1797209618"></script>
+<script src="conf.js?v=1797209848"></script>
 <script>window.ACCES={titre:"PELB",sous:"Parents d’élèves de l’école Louise de Bettignies · Parmain",logo:(document.querySelector(".brand img")||{}).src||"",lire:["L:","C:","V:","O:","P:"],infos:"infos/",voirInfos:"infos/",sync:["pelb-msg-v1","pelb-jalons-v1"],barre:".navin",avant:function(d){var C={},V={};Object.keys(d).forEach(function(k){var m=/^O:([A-Z]{2,6})\/(.+)$/.exec(k);if(m)(C[m[1]]=C[m[1]]||[]).push(d[k]);m=/^V:([A-Z]{2,6})\//.exec(k);if(m)V[m[1]]=1});window.PELB_CMD=C;window.PELB_VCODES=V;var P={};Object.keys(d).forEach(function(k){if(k.indexOf("P:")===0)P[k]=JSON.stringify(d[k])});window.PELB_PUB=P},avantDe:".navin a.chip[href$=frise]"};</script>
-<script src="acces.js?v=1797209618"></script>
+<script src="acces.js?v=1797209848"></script>
 <script type="text/plain" data-app>
 const SITE=location.href.replace(/[#?].*$/,"").replace(/[^\/]*$/,"");
 /* === Bons de commande en ligne et fichiers de suivi (kit « Bon de commande ») ===
@@ -363,7 +363,7 @@ function icsT(uid,title,body,w){const z=x=>x.replace(/\\/g,'\\\\').replace(/;/g,
 let dlE=null,USR=null;(async()=>{try{if(window.claude&&claude.use){dlE=await claude.use('downloads');USR=await claude.use('user');['tgrid','ngrid'].forEach(i=>{const b=document.getElementById(i);if(b&&b._render)try{b._render();}catch(_){}});}}catch(_){}})();
 const isRespE=()=>{try{return !!(USR&&USR.role&&USR.role()==='responsable');}catch(_){return false;}};
 /* ---------- Infos pratiques de l'école (doc publié P:ecole : visible par les familles, modifiable par les Responsables) ---------- */
-const ECOLE_DEF={an:'2026-2027',nom:'École Louise de Bettignies',adr:'101 rue du Maréchal Foch, 95620 Parmain',
+const ECOLE_DEF={an:'2026-2027',acad:'Versailles',nom:'École Louise de Bettignies',adr:'101 rue du Maréchal Foch, 95620 Parmain',
  tels:[{l:'Élémentaire et bureau',n:'01 34 73 36 97',h:''},{l:'Maternelle',n:'01 34 73 07 67',h:''},{l:'Secrétariat de l’accueil de loisirs',n:'01 34 73 02 95',h:''},{l:'Accueil périscolaire',n:'01 34 73 11 52',h:'7h-8h20 et 16h30-19h'}],
  jours:'Lundi, mardi, jeudi, vendredi',cols:['8h20-8h30','11h30','13h20-13h30','16h30'],
  port:[{p:'Portail 1',c:['PS/MS, GS/CP, CM1/CM2','PS/MS, GS/CP, CM1/CM2','Toutes les classes','PS/MS, GS/CP, CM1/CM2']},{p:'Portail 2',c:['CP/CE1, CE2/CM1','CP/CE1, CE2/CM1','','CP/CE1, CE2/CM1']}],
@@ -388,14 +388,35 @@ async function ecoleVcfDl(o){const txt=ecoleVcf(o),fn=(o.nom||'ecole').normalize
  try{const f=new File([txt],fn,{type:'text/vcard'});if(navigator.canShare&&navigator.canShare({files:[f]})&&/Android|iPhone|iPad/i.test(navigator.userAgent)){await navigator.share({files:[f],title:o.nom});return;}}catch(e){if(e&&e.name==='AbortError')return;}
  const u=URL.createObjectURL(new Blob([txt],{type:'text/vcard'}));const a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast2('Fiche de l’école téléchargée : ouvrez-la pour l’ajouter à vos contacts');}
 document.addEventListener('click',ev=>{if(ev.target.closest&&ev.target.closest('[data-ecvcf]'))ecoleVcfDl(window.PELB_ECOLE);});
+/* Dates officielles des vacances : calendrier scolaire de l'Éducation nationale (data.education.gouv.fr), par académie */
+const VAC_API='https://data.education.gouv.fr/api/explore/v2.1/catalog/datasets/fr-en-calendrier-scolaire/records';const vacCache={};
+const jourParis=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'});};
+async function vacOfficielles(an,acad){acad=acad||'Versailles';const key=an+'|'+acad;if(vacCache[key])return vacCache[key];
+ const u=VAC_API+'?where='+encodeURIComponent(`location="${acad.replace(/"/g,'')}" and annee_scolaire="${an}"`)+'&limit=50&order_by=start_date';
+ const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();const vac=[],off=[],vu=new Set();
+ (j.results||[]).filter(x=>x.population!=='Enseignants').forEach(x=>{const d=jourParis(x.start_date),f=jourParis(x.end_date);let n=String(x.description||'Vacances').replace(/^Début des /,'').replace(/'/g,'’').replace(/É/g,'é').replace(/ (Hiver|Printemps)$/,(m,x)=>' '+x.toLowerCase()).replace(/^Vacances d’été$/i,'Vacances d’été');if(/été/i.test(n))n='Vacances d’été';if(vu.has(n))return;vu.add(n);
+  if(/^Pont/i.test(n)){if(d===f)off.push({d,n:n+' (pas de classe)'});else vac.push({n,d,r:f});}else vac.push({n,d,r:/été/i.test(n)?'':f});});
+ vac.sort((a,b)=>a.d.localeCompare(b.d));const res={vac,off,zone:((j.results||[])[0]||{}).zones||''};if(vac.length)vacCache[key]=res;return res;}
+async function vacPublier(an,V){const o=Object.assign(JSON.parse(JSON.stringify(window.PELB_ECOLE||ECOLE_DEF)),{an,vac:V.vac,off:V.off});
+ await window.PELB_API('ecrireLot',[[{k:'P:ecole',v:o}]]);(window.PELB_PUB=window.PELB_PUB||{})['P:ecole']=JSON.stringify(o);window.PELB_ECOLE=o;if(window.PELB_ECOLE_RENDER)window.PELB_ECOLE_RENDER();document.dispatchEvent(new Event('pelb-ecole'));}
 /* Rappel aux Responsables : vacances de l'année passée toujours affichées */
 const anScol=d=>{const y=d.getFullYear();return d.getMonth()>=8?y+'-'+(y+1):(y-1)+'-'+y;};
 function vacPerimees(o,now){now=now||new Date();o=o||{};const V=(o.vac||[]).filter(v=>v.d);if(!V.length)return true;const ete=V.find(v=>!v.r)||V[V.length-1];const d=new Date(ete.d+'T00:00:00');return (!isNaN(d)&&now>=d)||(!!o.an&&parseInt(o.an,10)<parseInt(anScol(now),10));}
-function vacWarn(){const o=window.PELB_ECOLE||{},now=new Date(),show=isRespE()&&vacPerimees(o,now);const m=String(o.an||'').match(/^(\d{4})-(\d{4})$/),nx=m?(+m[2])+'-'+(+m[2]+1):anScol(now),cible=m&&anScol(now)===o.an?nx:anScol(now);
- const html=`⚠️ <span>Les vacances affichées sur la frise sont celles de <b>${String(o.an||'l’an dernier').replace(/[<>&]/g,'')}</b>. Mettez-les à jour pour <b>${cible}</b>.</span><button class="btn pri" data-vacmaj="1">Mettre à jour les vacances</button>`;
- ['vacwarn','vacwarn2'].forEach(id=>{const e=document.getElementById(id);if(!e)return;e.hidden=!show;e.innerHTML=show?html:'';});}
+let vacProp=null;
+async function vacWarn(){const o=window.PELB_ECOLE||{},now=new Date(),show=isRespE()&&vacPerimees(o,now);const m=String(o.an||'').match(/^(\d{4})-(\d{4})$/),nx=m?(+m[2])+'-'+(+m[2]+1):anScol(now),cible=m&&anScol(now)===o.an?nx:anScol(now);
+ const E3=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const put=h=>['vacwarn','vacwarn2'].forEach(id=>{const e=document.getElementById(id);if(!e)return;e.hidden=!show;e.innerHTML=show?h:'';});
+ if(!show){put('');return;}
+ const tete=`⚠️ <span>Les vacances affichées sur la frise sont celles de <b>${E3(o.an||'l’an dernier')}</b>. Celles de <b>${E3(cible)}</b> sont à valider.</span>`;
+ put(tete+'<span class="fsub">Recherche des dates officielles…</span>');
+ let V=null;try{V=await vacOfficielles(cible,o.acad);}catch(_){}
+ if(V&&V.vac.length){vacProp={an:cible,vac:V.vac,off:V.off};
+  put(`<div class="vacprop">${tete}<ul>${V.vac.map(v=>`<li><b>${E3(v.n)}</b> : à partir du ${E3(fdC(v.d))}${v.r?` · rentrée le ${E3(fdC(v.r))}`:''}</li>`).join('')}${V.off.map(x=>`<li><b>${E3(fdC(x.d))}</b> : ${E3(x.n)}</li>`).join('')}</ul><p class="fsub">Source : calendrier scolaire officiel de l’Éducation nationale (data.education.gouv.fr), académie de ${E3(o.acad||'Versailles')}${V.zone?' · '+E3(V.zone):''}.</p><div class="acts"><button class="btn pri" data-vacok="1">✅ Valider ces vacances ${E3(cible)}</button><button class="btn" data-vacmaj="1">Modifier avant de valider</button></div></div>`);}
+ else{vacProp=null;put(tete+`<span class="fsub">Les dates officielles ${E3(cible)} ne sont pas encore publiées : nouvel essai à la prochaine ouverture.</span><button class="btn" data-vacmaj="1">Saisir les dates</button>`);}}
 window.PELB_VACWARN=vacWarn;
-document.addEventListener('click',ev=>{if(!(ev.target.closest&&ev.target.closest('[data-vacmaj]')))return;location.hash='#ecole';setTimeout(()=>{const b=document.getElementById('ecedit');if(b&&!b.hidden)b.click();const f=document.querySelector('.ecr[data-ek="vac"]');if(f)f.scrollIntoView({block:'center'});},250);});
+document.addEventListener('click',async ev=>{const b=ev.target.closest&&ev.target.closest('[data-vacok]');if(!b||!vacProp)return;b.disabled=true;
+ try{await vacPublier(vacProp.an,vacProp);toast2('Vacances '+vacProp.an+' validées : frise et page des familles à jour');}catch(e){b.disabled=false;toast2('Échec de l’enregistrement : '+(e&&e.message||e));}});
+document.addEventListener('click',ev=>{if(!(ev.target.closest&&ev.target.closest('[data-vacmaj]')))return;window.PELB_ECOLE_PROP=vacProp;location.hash='#ecole';setTimeout(()=>{const b=document.getElementById('ecedit');if(b&&!b.hidden)b.click();const f=document.querySelector('.ecr[data-ek="vac"]');if(f)f.scrollIntoView({block:'center'});},250);});
 document.addEventListener('pelb-ecole',vacWarn);setTimeout(vacWarn,1500);setTimeout(vacWarn,5000);
 function ecoleVue(o){const E3=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  return `<div class="ecg"><div class="ecb"><h3>📍 ${E3(o.nom)}</h3><p>${E3(o.adr)}</p><ul class="ectel">${o.tels.filter(t=>t.n).map(t=>`<li><b>${E3(t.l)}</b>${t.h?` <small>(${E3(t.h)})</small>`:''} : <a href="tel:${E3(telH(t.n))}">${E3(t.n)}</a></li>`).join('')}</ul>${o.tels.some(t=>t.n)?'<button class="btn" data-ecvcf="1">📇 Ajouter l’école au téléphone (.vcf)</button>':''}</div>
@@ -405,7 +426,7 @@ function ecoleVue(o){const E3=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&
  <div class="ecb"><h3>🏖️ Vacances scolaires ${E3(o.an)}</h3><ul class="ecvac">${o.vac.filter(v=>v.d).map(v=>`<li><b>${E3(v.n)}</b> : à partir du ${E3(fdC(v.d))}${v.r?` · rentrée le ${E3(fdL(v.r))}`:''}</li>`).join('')}${(o.off||[]).filter(x=>x.d).map(x=>`<li><b>${E3(fdL(x.d))}</b> : ${E3(x.n)}</li>`).join('')}</ul>${o.note?`<p>${E3(o.note)}</p>`:''}</div>`;}
 {const sec=()=>document.getElementById('ecbody');let edit=false;const escE=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const row=(k,i,fs)=>`<div class="ecr" data-ek="${k}" data-ei="${i}">${fs.map(([f,v,ph,t])=>`<input data-ef="${f}" value="${escE(v||'')}" placeholder="${escE(ph)}"${t?` type="${t}"`:''} aria-label="${escE(ph)}">`).join('')}<button class="btn del" data-edel="${k}|${i}" aria-label="Supprimer la ligne">✕</button></div>`;
- function form(o){return `<div class="ecf"><div class="ecr2"><label>Année scolaire <input data-eg="an" value="${escE(o.an)}"></label><label>École <input data-eg="nom" value="${escE(o.nom)}"></label><label class="wide">Adresse <input data-eg="adr" value="${escE(o.adr)}"></label></div>
+ function form(o){return `<div class="ecf"><div class="ecr2"><label>Année scolaire <input data-eg="an" value="${escE(o.an)}"></label><label>École <input data-eg="nom" value="${escE(o.nom)}"></label><label class="wide">Adresse <input data-eg="adr" value="${escE(o.adr)}"></label><label>Académie (dates officielles des vacances) <input data-eg="acad" value="${escE(o.acad||'Versailles')}"></label></div><button class="btn" data-evoff="1">🔎 Reprendre les dates officielles de l’année ${escE(o.an)}</button>
  <h4>Téléphones</h4>${o.tels.map((t,i)=>row('tels',i,[['l',t.l,'Service'],['n',t.n,'Numéro'],['h',t.h,'Horaires (facultatif)']])).join('')}<button class="btn" data-eadd="tels">+ Téléphone</button>
  <h4>Portails et horaires</h4><label>Jours <input data-eg="jours" value="${escE(o.jours)}"></label><div class="ecr">${o.cols.map((c,i)=>`<input data-ecol="${i}" value="${escE(c)}" aria-label="Horaire ${i+1}">`).join('')}</div>${o.port.map((r,i)=>`<div class="ecr" data-ek="port" data-ei="${i}"><input data-ef="p" value="${escE(r.p)}" aria-label="Portail">${o.cols.map((_,j)=>`<input data-ec="${j}" value="${escE(r.c[j]||'')}" aria-label="Classes à ${escE(o.cols[j])}">`).join('')}<button class="btn del" data-edel="port|${i}" aria-label="Supprimer le portail">✕</button></div>`).join('')}<button class="btn" data-eadd="port">+ Portail</button>
  <h4>Équipe pédagogique</h4>${o.eq.map((x,i)=>row('eq',i,[['r',x.r,'Rôle ou classe'],['n',x.n,'Nom(s)']])).join('')}<button class="btn" data-eadd="eq">+ Personne</button>
@@ -421,8 +442,9 @@ function ecoleVue(o){const E3=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&
   P.innerHTML=edit?form(W):ecoleVue(o);}
  window.PELB_ECOLE_RENDER=rend;
  document.addEventListener('click',async ev=>{const t=ev.target;if(!t.closest)return;
-  if(t.closest('#ecedit')){W=JSON.parse(JSON.stringify(window.PELB_ECOLE));W.off=W.off||[];W.reu=W.reu||[];edit=true;rend();return;}
+  if(t.closest('#ecedit')){W=JSON.parse(JSON.stringify(window.PELB_ECOLE));W.off=W.off||[];W.reu=W.reu||[];const PR=window.PELB_ECOLE_PROP;if(PR){W.an=PR.an;W.vac=JSON.parse(JSON.stringify(PR.vac));W.off=JSON.parse(JSON.stringify(PR.off));window.PELB_ECOLE_PROP=null;}edit=true;rend();return;}
   if(!edit||!t.closest('#ecbody'))return;
+  if(t.closest('[data-evoff]')){lire();try{const V=await vacOfficielles(W.an,W.acad);if(!V.vac.length){toast2('Dates officielles '+W.an+' pas encore publiées');return;}W.vac=V.vac;W.off=V.off;rend();toast2('Dates officielles '+W.an+' reprises : vérifiez puis enregistrez');}catch(_){toast2('Calendrier officiel injoignable');}return;}
   const a=t.closest('[data-eadd]');if(a){lire();const k=a.dataset.eadd;W[k].push(k==='port'?{p:'',c:W.cols.map(()=>'')}:k==='tels'?{l:'',n:'',h:''}:k==='eq'?{r:'',n:''}:k==='vac'?{n:'',d:'',r:''}:k==='reu'?{e:'',c:'',d:'',h:''}:{d:'',n:''});rend();return;}
   const d=t.closest('[data-edel]');if(d){lire();const [k,i]=d.dataset.edel.split('|');W[k].splice(+i,1);rend();return;}
   if(t.closest('[data-ecancel]')){edit=false;W=null;rend();return;}
@@ -644,7 +666,7 @@ function clxPanel(T,L,EN){const P=document.getElementById('clxp');if(!clxOpen&&!
  if(wiz.step===1){P.innerHTML=`<div class="clxh"><b>➡️ Passage à l’année ${E2(wiz.T.annee)} – étape 1 sur 3</b><span class="fsub">Composez les classes de l’année prochaine (classes doubles, enseignant·e·s). Rien n’est modifié avant la validation finale.</span></div><div class="clxe">${clxEd(wiz.T)}</div>
 <div class="acts"><button class="btn pri" data-k="w2">Suivant : répartir les enfants</button><button class="btn" data-k="wx">Annuler</button></div>`;return;}
  if(wiz.step===3){const V=wiz.V,ri=(k,i,fs)=>`<div class="ecr">${fs.map(([f,v,ph,t])=>`<input data-wv="${k}|${i}|${f}" value="${E2(v||'')}" placeholder="${E2(ph)}" aria-label="${E2(ph)}"${t?` type="${t}"`:''}>`).join('')}</div>`;
-  P.innerHTML=`<div class="clxh"><b>➡️ Passage à l’année ${E2(wiz.T.annee)} – étape 3 sur 3 : les vacances</b><span class="fsub">Dates des vacances ${E2(wiz.T.annee)} (premier jour, puis jour de la rentrée ; rentrée vide pour l’été). Elles remplaceront celles de la frise et de la page des familles. Vous pouvez aussi les compléter plus tard dans 🏫 École.</span></div>
+  P.innerHTML=`<div class="clxh"><b>➡️ Passage à l’année ${E2(wiz.T.annee)} – étape 3 sur 3 : les vacances</b><span class="fsub">Dates des vacances ${E2(wiz.T.annee)} (premier jour, puis jour de la rentrée ; rentrée vide pour l’été). Elles remplaceront celles de la frise et de la page des familles. Vous pouvez aussi les compléter plus tard dans 🏫 École.</span>${V.src?'<span class="fsub">✅ Dates officielles préremplies (calendrier scolaire de l’Éducation nationale) : vérifiez puis validez.</span>':'<span class="fsub">Dates officielles pas encore publiées : à saisir.</span>'}</div>
 <div class="wvac">${V.vac.map((v,i)=>ri('vac',i,[['n',v.n,'Nom'],['d',v.d,'Début','date'],['r',v.r,'Rentrée','date']])).join('')}<button class="btn" data-k="wvadd">+ Vacances</button><h4>Jours sans classe (ponts)</h4>${V.off.map((x,i)=>ri('off',i,[['d',x.d,'Date','date'],['n',x.n,'Motif']])).join('')}<button class="btn" data-k="woadd">+ Jour</button></div>
 <div class="acts"><button class="btn pri" data-k="wok">✅ Valider le passage en ${E2(wiz.T.annee)}</button><button class="btn" data-k="w2b">Retour aux enfants</button><button class="btn" data-k="wx">Annuler</button></div>`;return;}
  const N=wiz.T,rows=[];L.forEach(c=>(EN.get(c.id)||[]).forEach((e,i)=>{const k=c.id+'|'+i;if(!wiz.r[k]){const n=e.niv?nivNext(e.niv):'',Ls=n&&n!=='SORTIE'?clxForNiv(N,n):[];wiz.r[k]={niv:n,cl:Ls.length===1?Ls[0].id:''};}rows.push({c,e,i,k});}));
@@ -668,7 +690,7 @@ document.getElementById('clxp').addEventListener('click',async ev=>{const b=ev.t
  if(a==='w1'){wiz.step=1;render();return;}
  if(a==='w2'){const N=clxRead(P);if(!/^\d{4}-\d{4}$/.test(N.annee)){toast2('Année au format 2027-2028');return;}if(!N.l.length){toast2('Ajoutez au moins une classe');return;}wiz.T=N;wiz.r={};wiz.step=2;render();return;}
  if(a==='w3'){const nT=P.querySelectorAll('.wr.todo').length;if(nT){toast2(nT+' enfant'+(nT>1?'s':'')+' à compléter (en orange) : niveau et classe, ou « Quitte l’école »');const f=P.querySelector('.wr.todo');if(f)f.scrollIntoView({block:'center'});return;}
-  if(!wiz.V){const o=window.PELB_ECOLE||{};wiz.V={vac:((o.vac&&o.vac.length?o.vac:ECOLE_DEF.vac)).map(v=>({n:v.n,d:'',r:''})),off:[]};}wiz.step=3;render();P.scrollIntoView({block:'nearest'});return;}
+  if(!wiz.V){const o=window.PELB_ECOLE||{};wiz.V={vac:((o.vac&&o.vac.length?o.vac:ECOLE_DEF.vac)).map(v=>({n:v.n,d:'',r:''})),off:[]};try{const V=await vacOfficielles(wiz.T.annee,o.acad);if(V.vac.length){wiz.V={vac:V.vac.map(v=>Object.assign({},v)),off:V.off.map(x=>Object.assign({},x)),src:1};}}catch(_){}}wiz.step=3;render();P.scrollIntoView({block:'nearest'});return;}
  if(a==='w2b'){wiz.step=2;render();return;}
  if(a==='wvadd'){wiz.V.vac.push({n:'',d:'',r:''});render();return;}
  if(a==='woadd'){wiz.V.off.push({d:'',n:''});render();return;}
@@ -2057,5 +2079,5 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
 document.addEventListener('pelb-ecole',()=>draw());
 }
 </script><div id="dev-bandeau" style="position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#c2410c;color:#fff;font:700 13px Nunito,Arial,sans-serif;text-align:center;padding:6px 10px;box-shadow:0 -2px 8px rgba(0,0,0,.25)">🧪 VERSION DE TEST — données de test, séparées du vrai PELB · ne pas diffuser</div><script>document.title="[TEST] "+document.title;document.documentElement.style.paddingBottom="34px"</script>
-<script src="./installer.js?v=1797209618" data-racine="./" data-nom="PELB"></script>
+<script src="./installer.js?v=1797209848" data-racine="./" data-nom="PELB"></script>
 </body></html>
