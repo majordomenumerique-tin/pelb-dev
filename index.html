@@ -127,7 +127,7 @@ textarea:focus,button:focus-visible,a:focus-visible,input:focus-visible{outline:
 .rows .row{display:grid;gap:8px;align-items:end;padding:8px 0;border-bottom:1px solid var(--line)}
 .r-p .row{grid-template-columns:minmax(0,1.4fr) minmax(0,1.8fr) minmax(0,1.2fr) minmax(0,.9fr) 40px}
 .r-l .row{grid-template-columns:30px minmax(0,2.2fr) minmax(0,1fr) minmax(0,1.2fr) 40px}
-.r-b .row{grid-template-columns:minmax(0,2fr) minmax(0,1.1fr) 70px minmax(0,1.6fr) 40px}
+.r-b .row{grid-template-columns:minmax(0,2fr) minmax(0,1.1fr) 70px 40px}.r-b .row .noms{grid-column:1/-1;order:5}.r-b .row>.x{order:6;justify-self:end}.nml{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.noms .nmi{display:inline-flex;flex-wrap:nowrap;align-items:center;gap:0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:0 2px 0 0;flex:0 1 13em;min-width:0}.noms .nmi input{display:inline-block!important;flex:1 1 auto;width:auto!important;min-width:0;border:0!important;background:transparent!important;box-shadow:none!important;padding:8px 8px!important;margin:0!important;font:16px Nunito,sans-serif!important;height:auto!important;outline:none}.noms .nmi:focus-within{border-color:#f5c542;box-shadow:0 0 0 2px #f5c54266}@media(max-width:760px){.noms .nmi{flex:1 1 100%}}.nmx{border:0;background:transparent;color:#b42318;font-weight:800;cursor:pointer;padding:4px 8px;border-radius:8px}.nmx:hover{background:#fde8e8}.nmadd{border:1px dashed #9aa6c8;background:#f6f8ff;color:#2b4bb8;border-radius:10px;padding:8px 12px;font-weight:800;cursor:pointer}.nmc{font-weight:600;color:var(--mut)}
 .r-m .row,.r-t .row{grid-template-columns:30px minmax(0,2.6fr) 150px minmax(0,1fr) 40px}
 .r-f .row{grid-template-columns:minmax(0,2.2fr) 120px 110px 110px 40px}
 .row.done input:not([type=checkbox]){text-decoration:line-through;opacity:.6}
@@ -217,7 +217,7 @@ input.auto{background:#eef6ee!important;color:#1d5b2a;font-weight:700}
 .lepan{margin-top:10px;border-top:1px solid #d8deee;padding-top:10px}.lebar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}.legr h4{margin:12px 0 4px;font-size:16px}.legr h4 small{font-weight:600;color:var(--mut)}.legr ol{margin:2px 0 8px;padding-left:24px}.legr li{margin:2px 0}.lesub{font-weight:800;color:#3a4466;margin:6px 0 2px}.lecl{font-size:12px;border:1px solid #c9d1e6;border-radius:6px;padding:0 5px;background:#fff}#cptlist{margin-left:auto;padding:6px 12px}
 .ctcpt{background:#f6f8ff;border:1px solid #d8deee;border-radius:12px;padding:10px 14px;margin:2px 0 12px;font-size:14px;line-height:1.6}.ctcpt .cpth{font-size:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ctcpt select{font:700 15px Nunito,sans-serif;padding:4px 8px;border-radius:8px;border:1px solid #c9d1e6;background:#fff}.ctcpt .nvl{font-weight:700;color:var(--mut)}.ctcpt .warnt{color:#a15c00}.ctniv{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:2px 0 10px}.ctniv .nvl,.bknv{font-weight:700;font-size:13px;color:var(--mut);margin-right:2px}.bknv{width:100%;margin-top:6px}.ctniv .gchip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:600 14px Nunito,sans-serif;cursor:pointer;min-height:36px}.ctniv .gchip.on{background:var(--blue);color:#fff;border-color:var(--blue)}.ctniv .gchip:disabled{opacity:.45;cursor:default}
 </style><meta name="robots" content="noindex,nofollow">
-<meta name="version" content="2026-12-14 13:57">
+<meta name="version" content="2026-12-15 08:12">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1a2f6e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -276,9 +276,9 @@ input.auto{background:#eef6ee!important;color:#1d5b2a;font-weight:700}
 </div>
 <div id="orgview" hidden></div>
 <div class="toast" id="toast" role="status"></div>
-<script src="conf.js?v=1797253071"></script>
+<script src="conf.js?v=1797318772"></script>
 <script>window.ACCES={titre:"PELB",sous:"Parents d’élèves de l’école Louise de Bettignies · Parmain",logo:(document.querySelector(".brand img")||{}).src||"",lire:["L:","C:","V:","O:","P:"],infos:"infos/",voirInfos:"infos/",sync:["pelb-msg-v1","pelb-jalons-v1"],barre:".navin",avant:function(d){var C={},V={};Object.keys(d).forEach(function(k){var m=/^O:([A-Z]{2,6})\/(.+)$/.exec(k);if(m)(C[m[1]]=C[m[1]]||[]).push(d[k]);m=/^V:([A-Z]{2,6})\//.exec(k);if(m)V[m[1]]=1});window.PELB_CMD=C;window.PELB_VCODES=V;var P={};Object.keys(d).forEach(function(k){if(k.indexOf("P:")===0)P[k]=JSON.stringify(d[k])});window.PELB_PUB=P},avantDe:".navin a.chip[href$=frise]"};</script>
-<script src="acces.js?v=1797253071"></script>
+<script src="acces.js?v=1797318772"></script>
 <script type="text/plain" data-app>
 const SITE=location.href.replace(/[#?].*$/,"").replace(/[^\/]*$/,"");
 /* === Bons de commande en ligne et fichiers de suivi (kit « Bon de commande ») ===
@@ -1807,7 +1807,7 @@ t:[['Mettre à jour le tableau d’affichage',30],['Ranger le local et faire le 
 const SECS=[['p','Prestataires et interlocuteurs','🤝'],['l','Logistique et matériel','📦'],['b','Bénévoles et accompagnateurs','🙋'],['m','Communication','📣'],['f','Finances','💶'],['t','À faire','✅'],['n','Notes','📝']];
 const COLS={p:[['n','Prestataire / interlocuteur'],['r','Besoin'],['c','Contact'],['s','Statut','sel',['À contacter','Demandé','Confirmé','Payé']]],
 l:[['ok','','chk'],['n','Matériel'],['q','Quantité'],['w','Qui s’en charge']],
-b:[['n','Mission'],['h','Créneau'],['k','Nb','num'],['p','Noms']],
+b:[['n','Mission'],['h','Créneau'],['k','Nb','num'],['p','Noms','noms']],
 m:[['ok','','chk'],['n','Action'],['d','Date','date'],['w','Qui']],
 f:[['n','Poste'],['t','Type','sel',['Recette','Dépense']],['pv','Prévu (€)','num'],['re','Réel (€)','num']],
 t:[['ok','','chk'],['n','Tâche'],['d','Échéance','date'],['w','Qui']]};
@@ -1833,7 +1833,15 @@ const eur=x=>{x=Math.round(x*100)/100;const d=Number.isInteger(x)?0:2;return x.t
 function finTot(o){let rp=0,rr=0,dp=0,dr=0;const A=finAutoRow(keyOf(o),o);o.f.forEach((r,i)=>{if(A&&i===A.i){rp+=A.pv;rr+=A.re;return;}if(r.t==='Recette'){rp+=num(r.pv);rr+=num(r.re);}else{dp+=num(r.pv);dr+=num(r.re);}});return {rp,rr,dp,dr};}
 const totCase=(t,pv,re,c)=>`<div class="${c||''}"><span>${t}</span><p><small>Prévu</small><b>${eur(pv)}</b></p><p><small>Réel</small><b>${eur(re)}</b></p></div>`;
 const totHtml=x=>`<div class="totw"><div class="tot">${totCase('Total des recettes',x.rp,x.rr)}${totCase('Total des dépenses',x.dp,x.dr)}${totCase('Solde (recettes − dépenses)',x.rp-x.dp,x.rr-x.dr,'sol')}</div><p class="sum">Une vente compte une seule fois : la recette est ce qui est encaissé, la dépense ce qui est reversé au fournisseur. Le solde est ce qui reste à la coopérative.</p></div>`;
+/* Noms des bénévoles : une case par personne ; enregistrés comme avant (« Tin, Rose, … ») */
+const nomsOf=v=>String(v||'').split(/\s*[,;\n]\s*/).map(x=>x.trim()).filter(Boolean);
+const nomsCpt=(n,k)=>{const t=num(k);return t?`${n} sur ${t}`+(n<t?` · ${t-n} à trouver`:' ✓'):(n?n+' inscrit'+(n>1?'s':''):'');};
+const nomItem=(x,j)=>`<span class="nmi"><input data-nm="1" value="${esc(x)}" aria-label="Nom ${j+1}" placeholder="Prénom"><button class="nmx" type="button" data-nmdel="1" aria-label="Retirer ${esc(x||'ce nom')}">✕</button></span>`;
+function nomsSync(box){const [sec,i,k]=box.dataset.nmrow.split('|'),o=getOrg(curOrg),r=o[sec]&&o[sec][+i];if(!r)return;
+ r[k]=[...box.querySelectorAll('[data-nm]')].map(x=>x.value.trim()).filter(Boolean).join(', ');saveOrg(curOrg);
+ const c=box.parentElement.querySelector('.nmc');if(c)c.textContent=nomsCpt(nomsOf(r[k]).length,r.k);}
 function cell(sec,i,r,[k,lab,typ,opts]){const v=r[k]==null?'':r[k],a=`data-s="${sec}" data-i="${i}" data-k="${k}" aria-label="${esc(lab||'Fait')}"`;const AU=sec==='f'&&FAUTO&&FAUTO.i===i&&(k==='pv'||k==='re');if(AU){return `<input class="auto" value="${esc(String(k==='pv'?FAUTO.pv:FAUTO.re).replace('.',','))}" readonly ${a} title="${k==='pv'?'Total commandé en ligne':'Total encaissé (commandes « Payée » ou « Remise »)'} : calculé automatiquement">`;}
+ if(typ==='noms'){const L=nomsOf(v);return `<div class="fl noms"><span>${esc(lab)} <small class="nmc">${nomsCpt(L.length,r.k)}</small></span><div class="nml" data-nmrow="${sec}|${i}|${k}">${L.map((x,j)=>nomItem(x,j)).join('')}<button class="nmadd" type="button" data-nmadd="1">+ Nom</button></div></div>`;}
  if(typ==='chk')return `<input type="checkbox" class="ck" ${a} ${r[k]?'checked':''}>`;
  if(typ==='sel')return `<label class="fl"><span>${esc(lab)}</span><select ${a}>${opts.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('')}</select></label>`;
  if(typ==='date')return `<label class="fl"><span>${esc(lab)}</span><input type="date" ${a} value="${esc(v)}"></label>`;
@@ -1955,11 +1963,13 @@ const ov=document.getElementById('orgview');
 const redrawOrg=()=>{if(!curOrg)return;const y=window.scrollY;ov.innerHTML=orgHtml(curOrg);window.scrollTo(0,y);};
 const rerenderSec=sec=>{const s=document.getElementById('s-'+sec);if(!s)return;const o=getOrg(curOrg);const m=SECS.find(x=>x[0]===sec);s.innerHTML=`<h2>${m[2]} ${m[1]}</h2>`+secHtml(o,sec);};
 const refreshKpis=()=>{const tmp=document.createElement('div');tmp.innerHTML=orgHtml(curOrg);const nk=tmp.querySelector('.kpis'),ok=ov.querySelector('.kpis');if(nk&&ok)ok.replaceWith(nk);};
-ov.addEventListener('input',ev=>{const t=ev.target,s=t.dataset.s;if(!s||!curOrg)return;const o=getOrg(curOrg);
+ov.addEventListener('keydown',ev=>{const t=ev.target;if(t.dataset&&t.dataset.nm&&ev.key==='Enter'){ev.preventDefault();const b=t.closest('[data-nmrow]').querySelector('[data-nmadd]');if(b)b.click();}});
+ov.addEventListener('input',ev=>{const t=ev.target;if(t.dataset.nm&&curOrg){nomsSync(t.closest('[data-nmrow]'));return;}const s=t.dataset.s;if(!s||!curOrg)return;const o=getOrg(curOrg);
  if(s==='n'){o.n=t.value;saveOrg(curOrg);return;}
  const r=o[s][+t.dataset.i];if(!r)return;r[t.dataset.k]=t.type==='checkbox'?t.checked:t.value;saveOrg(curOrg);
  if(t.type==='checkbox')t.closest('.row').classList.toggle('done',t.checked);
  if(s==='f'){const tot=ov.querySelector('#s-f .totw');if(tot)tot.outerHTML=totHtml(finTot(o));}
+ if(s==='b'&&t.dataset.k==='k'){const box=t.closest('.row').querySelector('[data-nmrow]');if(box)nomsSync(box);}
  if(s==='b'){const p=ov.querySelector('#s-b .sum');if(p){const n=o.b.reduce((a,r)=>a+num(r.k),0);p.textContent=`${n} personne${n>1?'s':''} à trouver au total.`;}}
  refreshKpis();});
 ov.addEventListener('focusout',()=>{setTimeout(()=>{if(orgPending&&!(document.activeElement&&ov.contains(document.activeElement)&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))){orgPending=false;redrawOrg();}},0);});
@@ -1973,6 +1983,8 @@ ov.addEventListener('click',ev=>{const t=ev.target;
  const bcr=t.closest('[data-bdccreate]');if(bcr){creerVente(curOrg,bcr);return;}
  if(t.closest('[data-bdcreset]')){const o=getOrg(curOrg);delete o.bdc;saveOrg(curOrg);redrawOrg();render();toast(KIT.dossiers[curOrg]?'Liens proposés rétablis':'Liens retirés');return;}
  const go=t.closest('[data-go]');if(go){document.getElementById('s-'+go.dataset.go)?.scrollIntoView({behavior:'smooth',block:'start'});return;}
+ const na=t.closest('[data-nmadd]');if(na){const box=na.closest('[data-nmrow]'),n=box.querySelectorAll('[data-nm]').length;na.insertAdjacentHTML('beforebegin',nomItem('',n));const f=box.querySelectorAll('[data-nm]');f[f.length-1].focus();return;}
+ const nd=t.closest('[data-nmdel]');if(nd){const box=nd.closest('[data-nmrow]');nd.closest('.nmi').remove();box.querySelectorAll('[data-nm]').forEach((x,j)=>x.setAttribute('aria-label','Nom '+(j+1)));nomsSync(box);return;}
  const ad=t.closest('[data-add]');if(ad){const s=ad.dataset.add,o=getOrg(curOrg);const blank={p:{n:'',r:'',c:'',s:'À contacter'},l:{ok:false,n:'',q:'',w:''},b:{n:'',h:'',k:1,p:''},m:{ok:false,n:'',d:o.base,w:''},f:{n:'',t:'Dépense',pv:'',re:''},t:{ok:false,n:'',d:o.base,w:''}}[s];o[s].push(blank);saveOrg(curOrg);rerenderSec(s);refreshKpis();const rows=ov.querySelectorAll(`#s-${s} .row`);const last=rows[rows.length-1];if(last){const i=last.querySelector('input:not([type=checkbox]),select');if(i)i.focus();}return;}
  const dl=t.closest('[data-del]');if(dl){const s=dl.dataset.del,o=getOrg(curOrg);o[s].splice(+dl.dataset.i,1);saveOrg(curOrg);rerenderSec(s);refreshKpis();toast('Ligne supprimée');return;}
  const ms=t.closest('[data-msg]');if(ms){lastCard=ms.dataset.msg;filter='all';render();goBack();return;}
@@ -2080,5 +2092,5 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
 document.addEventListener('pelb-ecole',()=>draw());
 }
 </script><div id="dev-bandeau" style="position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#c2410c;color:#fff;font:700 13px Nunito,Arial,sans-serif;text-align:center;padding:6px 10px;box-shadow:0 -2px 8px rgba(0,0,0,.25)">🧪 VERSION DE TEST — données de test, séparées du vrai PELB · ne pas diffuser</div><script>document.title="[TEST] "+document.title;document.documentElement.style.paddingBottom="34px"</script>
-<script src="./installer.js?v=1797253071" data-racine="./" data-nom="PELB"></script>
+<script src="./installer.js?v=1797318772" data-racine="./" data-nom="PELB"></script>
 </body></html>
