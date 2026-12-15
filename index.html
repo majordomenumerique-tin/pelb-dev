@@ -128,7 +128,7 @@ textarea:focus,button:focus-visible,a:focus-visible,input:focus-visible{outline:
 .r-p .row{grid-template-columns:minmax(0,1.4fr) minmax(0,1.8fr) minmax(0,1.2fr) minmax(0,.9fr) 40px}
 .r-l .row{grid-template-columns:30px minmax(0,2.2fr) minmax(0,1fr) minmax(0,1.2fr) 40px}
 .r-b .row{grid-template-columns:minmax(0,2fr) minmax(0,1.1fr) 70px 40px}.r-b .row .noms{grid-column:1/-1;order:5}.r-b .row>.x{order:6;justify-self:end}.nml{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.noms .nmi{display:inline-flex;flex-wrap:nowrap;align-items:center;gap:0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:0 2px 0 0;flex:0 1 13em;min-width:0}.noms .nmi input{display:inline-block!important;flex:1 1 auto;width:auto!important;min-width:0;border:0!important;background:transparent!important;box-shadow:none!important;padding:8px 8px!important;margin:0!important;font:16px Nunito,sans-serif!important;height:auto!important;outline:none}.noms .nmi:focus-within{border-color:#f5c542;box-shadow:0 0 0 2px #f5c54266}@media(max-width:760px){.noms .nmi{flex:1 1 100%}}.nmx{border:0;background:transparent;color:#b42318;font-weight:800;cursor:pointer;padding:4px 8px;border-radius:8px}.nmx:hover{background:#fde8e8}.nmadd{border:1px dashed #9aa6c8;background:#f6f8ff;color:#2b4bb8;border-radius:10px;padding:8px 12px;font-weight:800;cursor:pointer}.nmc{font-weight:600;color:var(--mut)}
-.r-m .row,.r-t .row{grid-template-columns:30px minmax(0,2.6fr) 150px minmax(0,1fr) 40px}
+.r-m .row,.r-t .row{grid-template-columns:30px minmax(0,2.6fr) 150px 40px}.r-t .row .noms{grid-column:2/-1;order:5}.r-t .row>.x{order:4}
 .r-f .row{grid-template-columns:minmax(0,2.2fr) 120px 110px 110px 40px}
 .row.done input:not([type=checkbox]){text-decoration:line-through;opacity:.6}
 .fl{display:block;font-size:11.5px;font-weight:700;color:var(--mut)}.fl span{display:block;margin-bottom:2px}
@@ -217,7 +217,7 @@ input.auto{background:#eef6ee!important;color:#1d5b2a;font-weight:700}
 .lepan{margin-top:10px;border-top:1px solid #d8deee;padding-top:10px}.lebar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}.legr h4{margin:12px 0 4px;font-size:16px}.legr h4 small{font-weight:600;color:var(--mut)}.legr ol{margin:2px 0 8px;padding-left:24px}.legr li{margin:2px 0}.lesub{font-weight:800;color:#3a4466;margin:6px 0 2px}.lecl{font-size:12px;border:1px solid #c9d1e6;border-radius:6px;padding:0 5px;background:#fff}#cptlist{margin-left:auto;padding:6px 12px}
 .ctcpt{background:#f6f8ff;border:1px solid #d8deee;border-radius:12px;padding:10px 14px;margin:2px 0 12px;font-size:14px;line-height:1.6}.ctcpt .cpth{font-size:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ctcpt select{font:700 15px Nunito,sans-serif;padding:4px 8px;border-radius:8px;border:1px solid #c9d1e6;background:#fff}.ctcpt .nvl{font-weight:700;color:var(--mut)}.ctcpt .warnt{color:#a15c00}.ctniv{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:2px 0 10px}.ctniv .nvl,.bknv{font-weight:700;font-size:13px;color:var(--mut);margin-right:2px}.bknv{width:100%;margin-top:6px}.ctniv .gchip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:600 14px Nunito,sans-serif;cursor:pointer;min-height:36px}.ctniv .gchip.on{background:var(--blue);color:#fff;border-color:var(--blue)}.ctniv .gchip:disabled{opacity:.45;cursor:default}
 </style><meta name="robots" content="noindex,nofollow">
-<meta name="version" content="2026-12-15 08:12">
+<meta name="version" content="2026-12-15 21:09">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1a2f6e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -276,9 +276,9 @@ input.auto{background:#eef6ee!important;color:#1d5b2a;font-weight:700}
 </div>
 <div id="orgview" hidden></div>
 <div class="toast" id="toast" role="status"></div>
-<script src="conf.js?v=1797318772"></script>
+<script src="conf.js?v=1797365366"></script>
 <script>window.ACCES={titre:"PELB",sous:"Parents d’élèves de l’école Louise de Bettignies · Parmain",logo:(document.querySelector(".brand img")||{}).src||"",lire:["L:","C:","V:","O:","P:"],infos:"infos/",voirInfos:"infos/",sync:["pelb-msg-v1","pelb-jalons-v1"],barre:".navin",avant:function(d){var C={},V={};Object.keys(d).forEach(function(k){var m=/^O:([A-Z]{2,6})\/(.+)$/.exec(k);if(m)(C[m[1]]=C[m[1]]||[]).push(d[k]);m=/^V:([A-Z]{2,6})\//.exec(k);if(m)V[m[1]]=1});window.PELB_CMD=C;window.PELB_VCODES=V;var P={};Object.keys(d).forEach(function(k){if(k.indexOf("P:")===0)P[k]=JSON.stringify(d[k])});window.PELB_PUB=P},avantDe:".navin a.chip[href$=frise]"};</script>
-<script src="acces.js?v=1797318772"></script>
+<script src="acces.js?v=1797365366"></script>
 <script type="text/plain" data-app>
 const SITE=location.href.replace(/[#?].*$/,"").replace(/[^\/]*$/,"");
 /* === Bons de commande en ligne et fichiers de suivi (kit « Bon de commande ») ===
@@ -1810,7 +1810,7 @@ l:[['ok','','chk'],['n','Matériel'],['q','Quantité'],['w','Qui s’en charge']
 b:[['n','Mission'],['h','Créneau'],['k','Nb','num'],['p','Noms','noms']],
 m:[['ok','','chk'],['n','Action'],['d','Date','date'],['w','Qui']],
 f:[['n','Poste'],['t','Type','sel',['Recette','Dépense']],['pv','Prévu (€)','num'],['re','Réel (€)','num']],
-t:[['ok','','chk'],['n','Tâche'],['d','Échéance','date'],['w','Qui']]};
+t:[['ok','','chk'],['n','Tâche'],['d','Échéance','date'],['w','Qui','noms']]};
 const addDays=(iso,n)=>{const x=new Date(iso+'T12:00:00');x.setDate(x.getDate()+n);return x.toISOString().slice(0,10);};
 function orgInit(key){const D0=ORGDEF[key];let base,title,lieu;
  if(D0){base=D0.d;title=D0.ti;lieu=D0.lieu;}else{const e=evs().find(x=>x.id===key);base=e?e.d:new Date().toISOString().slice(0,10);title=e?e.title:'Événement';lieu='';}
@@ -1835,7 +1835,7 @@ const totCase=(t,pv,re,c)=>`<div class="${c||''}"><span>${t}</span><p><small>Pr�
 const totHtml=x=>`<div class="totw"><div class="tot">${totCase('Total des recettes',x.rp,x.rr)}${totCase('Total des dépenses',x.dp,x.dr)}${totCase('Solde (recettes − dépenses)',x.rp-x.dp,x.rr-x.dr,'sol')}</div><p class="sum">Une vente compte une seule fois : la recette est ce qui est encaissé, la dépense ce qui est reversé au fournisseur. Le solde est ce qui reste à la coopérative.</p></div>`;
 /* Noms des bénévoles : une case par personne ; enregistrés comme avant (« Tin, Rose, … ») */
 const nomsOf=v=>String(v||'').split(/\s*[,;\n]\s*/).map(x=>x.trim()).filter(Boolean);
-const nomsCpt=(n,k)=>{const t=num(k);return t?`${n} sur ${t}`+(n<t?` · ${t-n} à trouver`:' ✓'):(n?n+' inscrit'+(n>1?'s':''):'');};
+const nomsCpt=(n,k)=>{const t=num(k);return t?`${n} sur ${t}`+(n<t?` · ${t-n} à trouver`:' ✓'):(n?n+' personne'+(n>1?'s':''):'');};
 const nomItem=(x,j)=>`<span class="nmi"><input data-nm="1" value="${esc(x)}" aria-label="Nom ${j+1}" placeholder="Prénom"><button class="nmx" type="button" data-nmdel="1" aria-label="Retirer ${esc(x||'ce nom')}">✕</button></span>`;
 function nomsSync(box){const [sec,i,k]=box.dataset.nmrow.split('|'),o=getOrg(curOrg),r=o[sec]&&o[sec][+i];if(!r)return;
  r[k]=[...box.querySelectorAll('[data-nm]')].map(x=>x.value.trim()).filter(Boolean).join(', ');saveOrg(curOrg);
@@ -2092,5 +2092,5 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
 document.addEventListener('pelb-ecole',()=>draw());
 }
 </script><div id="dev-bandeau" style="position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#c2410c;color:#fff;font:700 13px Nunito,Arial,sans-serif;text-align:center;padding:6px 10px;box-shadow:0 -2px 8px rgba(0,0,0,.25)">🧪 VERSION DE TEST — données de test, séparées du vrai PELB · ne pas diffuser</div><script>document.title="[TEST] "+document.title;document.documentElement.style.paddingBottom="34px"</script>
-<script src="./installer.js?v=1797318772" data-racine="./" data-nom="PELB"></script>
+<script src="./installer.js?v=1797365366" data-racine="./" data-nom="PELB"></script>
 </body></html>
